@@ -16,10 +16,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    env:
-      HUKUKI_DATA_DIR: ${{ runner.temp }}/mve-test-data
-      HUKUKI_ARSIV_DIR: ${{ runner.temp }}/mve-test-corpus
-      MVE_USAGE_LOG: "off"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -29,5 +25,10 @@ jobs:
           version: "0.11.2"
           python-version: "3.12"
       - run: uv sync --locked --python 3.12 --extra dev
-      - run: uv run --no-sync python -m pytest -q -p no:cacheprovider
+      - name: Run tests with isolated data
+        env:
+          HUKUKI_DATA_DIR: ${{ runner.temp }}/mve-test-data
+          HUKUKI_ARSIV_DIR: ${{ runner.temp }}/mve-test-corpus
+          MVE_USAGE_LOG: "off"
+        run: uv run --no-sync python -m pytest -q -p no:cacheprovider
       - run: uv run --no-sync python scripts/demo_mcp.py
