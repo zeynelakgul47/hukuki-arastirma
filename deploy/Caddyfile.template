@@ -1,0 +1,12 @@
+@DOMAIN@ {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8766 {
+        # Direct DNS deployment: do not trust arbitrary client forwarding headers.
+        header_up -CF-Connecting-IP
+        # Caddy's reverse_proxy supplies the verified X-Forwarded-For header.
+        transport http {
+            response_header_timeout 180s
+        }
+    }
+    # Access logs are intentionally off: OAuth callback/query values are sensitive.
+}

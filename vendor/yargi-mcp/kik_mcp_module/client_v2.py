@@ -101,8 +101,8 @@ class KikV2ApiClient:
     def __init__(self, request_timeout: float = 60.0):
         # Create SSL context with legacy server support
         ssl_context = ssl.create_default_context()
-        ssl_context.check_hostname = False
-        ssl_context.verify_mode = ssl.CERT_NONE
+        ssl_context.check_hostname = True
+        ssl_context.verify_mode = ssl.CERT_REQUIRED
         
         # Enable legacy server connect option for older SSL implementations (Python 3.12+)
         if hasattr(ssl, 'OP_LEGACY_SERVER_CONNECT'):
@@ -439,8 +439,8 @@ class KikV2ApiClient:
 
             # Create a separate httpx client for document retrieval with HTML headers
             doc_ssl_context = ssl.create_default_context()
-            doc_ssl_context.check_hostname = False
-            doc_ssl_context.verify_mode = ssl.CERT_NONE
+            doc_ssl_context.check_hostname = True
+            doc_ssl_context.verify_mode = ssl.CERT_REQUIRED
             if hasattr(ssl, 'OP_LEGACY_SERVER_CONNECT'):
                 doc_ssl_context.options |= ssl.OP_LEGACY_SERVER_CONNECT
             doc_ssl_context.set_ciphers('ALL:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!SRP:!CAMELLIA')
@@ -462,10 +462,10 @@ class KikV2ApiClient:
             
             # Convert HTML to Markdown using MarkItDown with BytesIO
             try:
-                from markitdown import MarkItDown
+                from shared_markitdown import get_markitdown
                 from io import BytesIO
-                
-                md = MarkItDown()
+
+                md = get_markitdown()
                 html_bytes = html_content.encode('utf-8')
                 html_stream = BytesIO(html_bytes)
                 

@@ -8,7 +8,13 @@ All endpoints use the wrapper format:
 Responses use:
   {"data": ..., "metadata": {"FMTY": "SUCCESS"|"ERROR", ...}}
 """
+import asyncio
 import base64
+import hashlib
+import io
+import shutil
+import subprocess
+import threading
 from datetime import datetime, timedelta
 import html
 import logging
@@ -86,6 +92,273 @@ def _decode_base64(raw: str) -> str:
         return base64.b64decode(raw).decode("utf-8", errors="replace")
     except Exception:
         return raw
+
+
+# --- MVE: PDF legislation ---------------------------------------------------
+# Cumhurbaşkanı Kararları and many Genelgeler are served as PDF. Since 2023
+# their fonts carry no character map, so every text extractor returns glyph
+# numbers; those pages are read with Tesseract OCR (when installed) and the
+# result is labelled as OCR. Text-layer pages are used as they are.
+
+OCR_MAX_PAGES = 50
+# MVE sets this to an object with get(key) -> dict | None and put(key, dict),
+# so each PDF is converted once (keyed by the PDF's own sha256).
+PDF_TEXT_CACHE = None
+_PDFIUM_LOCK = threading.Lock()  # pdfium is not thread-safe
+
+
+class PdfTextUnavailable(ValueError):
+    """No page of the PDF could be read (no text layer and no OCR)."""
+
+
+def _page_text_ok(text: str) -> bool:
+    body = text.strip()
+    if len(body) < 30 or "(cid:" in body:
+        return False
+    control = sum(1 for ch in body if ch < " " and ch not in "\n\r\t")
+    letters = sum(ch.isalpha() for ch in body)
+    return control == 0 and letters / len(body) > 0.45
+
+
+def _ocr_png(png: bytes, tesseract: str) -> str:
+    result = subprocess.run(
+        [tesseract, "stdin", "stdout", "-l", "tur", "--psm", "6"],
+        input=png,
+        capture_output=True,
+        timeout=90,
+    )
+    if result.returncode != 0:  # çökme/dil verisi yok/OOM: "hatasız boş sayfa" değil, geçici hata (önbelleğe yazılmaz)
+        raise RuntimeError("tesseract returncode=%s: %s" % (result.returncode, result.stderr.decode("utf-8", errors="replace")[:200]))
+    return result.stdout.decode("utf-8", errors="replace").strip()
+
+
+# --- MVE 0.4.14: "yalnız üst bilgi/başlık metin katmanı + görüntü gövde" sayfaları -------------------------
+# Resmî Gazete PDF'lerinde (CB Genelgesi/Kararı) sayfa gövdesi çoğu kez görüntüdür; metin katmanında yalnız
+# "Sayfa : 3 RESMÎ GAZETE 2 Ağustos 2018 – Sayı : 30497" gibi üst bilgi ve başlık satırları bulunur. Eski
+# ``_page_text_ok`` bunu (>=30 karakter) "metin var" sayıp OCR'a göndermiyor, gövde sessizce kayboluyordu.
+# Gerçek PDF'lerle (CB Genelge/Kararları, BDDK, Sigorta Tahkim) kalibre edildi: eksik gövdeli sayfalarda
+# üst bilgi/başlık ayıklanınca <=~110 karakter kalıyor, tam metin sayfalarında yüzlerce karakter.
+BODY_MIN_CHARS = 150       # üst bilgi/başlık ayıklandıktan sonra bunun altı "gövde metni yok"
+IMAGE_MIN_FRACTION = 0.03  # sayfa alanının bu kadarını kaplayan resim nesneleri "gövde görüntüde olabilir"
+_MONTHS = "ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık"
+# MVE 0.4.20: "Resmî Gazete"/"Sayı :" üst bilgisi yalnız SATIR BAŞINDA (isteğe bağlı "Sayfa : 3" ve tarih/gün öneki
+# ardından) ve kısa satırda sayılır; gövde cümlesinde geçen "Resmî Gazete'de yayımlanan ..." ayıklanmaz.
+_HEADER_PREFIX = (
+    r"(?:sayfa\s*:?\s*\d+\s*|[–—-]\s*|\d{1,2}\s+(?:" + _MONTHS + r")\s+\d{4}\s*"
+    r"(?:pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar)?\s*)*"
+)
+_RG_HEADER = re.compile(
+    "^" + _HEADER_PREFIX + r"(?:resm[iîıi]\s*gazete(?![\w'’])|say[ıi]\s*:\s*\d{4,6})"
+)
+_RG_HEADER_MAX_CHARS = 100
+_FURNITURE = re.compile(
+    r"^sayfa\s*:?\s*\d+$"
+    r"|^\W*\d{1,4}\W*$"
+    r"|^(cumhurbaşkanı kararı|cumhurbaşkanı|cumhurbaşkanlığından:?|cumhurbaşkanlığı genelgesi|genelge|karar)$"
+    r"|^karar sayısı\s*:?\s*\d*$"
+    r"|^(genelge\s*(no|sayısı)?\s*:?\s*)?\d{4}\s*/\s*\d{1,4}$"
+    r"|^recep tayyip erdoğan$"
+    r"|^\d{1,2}\s+(" + _MONTHS + r")\s+\d{4}(\s+\S+)?$"
+)
+
+
+def _lower_tr(value: str) -> str:
+    return value.replace("İ", "i").replace("I", "ı").lower()
+
+
+def _body_chars(text: str) -> int:
+    """Üst bilgi/alt bilgi, sayfa numarası ve tek tek başlık/imza kalıpları ayıklandıktan sonra kalan karakter sayısı."""
+    kept = []
+    for line in text.replace("\r", "\n").split("\n"):
+        line = " ".join(line.split())
+        lowered = _lower_tr(line) if line else ""
+        is_header = len(lowered) <= _RG_HEADER_MAX_CHARS and _RG_HEADER.match(lowered) is not None
+        if line and not is_header and not _FURNITURE.search(lowered):
+            kept.append(line)
+    return len(" ".join(kept))
+
+
+def _image_fraction(page) -> float:
+    """Sayfadaki resim nesnelerinin toplam sınırlayıcı kutu alanının sayfa alanına oranı (0 = resim yok)."""
+    import pypdfium2.raw as pdfium_raw
+
+    width, height = page.get_size()
+    area = (width * height) or 1.0
+    total = 0.0
+    for obj in page.get_objects(filter=[pdfium_raw.FPDF_PAGEOBJ_IMAGE], max_depth=15):
+        left, bottom, right, top = (getattr(obj, "get_bounds", None) or obj.get_pos)()
+        total += max(0.0, right - left) * max(0.0, top - bottom)
+    return total / area
+
+
+def _page_body_missing(page, text: str) -> bool:
+    """Metin katmanı "tamam" görünüyor ama gövde yok: üst bilgi/başlık ötesi metin az VE sayfada anlamlı resim var.
+
+    Resim yoksa (gerçekten kısa sayfa, imza sayfası) False: OCR'lanmaz.
+    """
+    if _body_chars(text) >= BODY_MIN_CHARS:
+        return False
+    return _image_fraction(page) >= IMAGE_MIN_FRACTION
+
+
+# MVE 0.4.15: aynı PDF için (sha256) süren dönüşüm varsa yeni çağrı onu bekler, ikinci OCR başlatmaz. Zaman aşımına
+# uğrayan istemci arka planda biten işi bir sonraki denemede önbellekten/aynı sonuçtan alır; CPU art arda dolmaz.
+_INFLIGHT: dict[str, "concurrent.futures.Future"] = {}
+_INFLIGHT_LOCK = threading.Lock()
+_INFLIGHT_WAIT_S = 600.0
+
+
+def _pdf_to_text(data: bytes) -> tuple[str, dict]:
+    import concurrent.futures
+
+    digest = hashlib.sha256(data).hexdigest()
+    with _INFLIGHT_LOCK:
+        running = _INFLIGHT.get(digest)
+        owner = running is None
+        if owner:
+            running = _INFLIGHT[digest] = concurrent.futures.Future()
+    if not owner:
+        text, info = running.result(timeout=_INFLIGHT_WAIT_S)  # sahibin hatası aynen iletilir
+        return text, dict(info)
+    try:
+        result = _pdf_to_text_once(data)
+    except BaseException as exc:
+        running.set_exception(exc)
+        raise
+    else:
+        running.set_result(result)
+        return result
+    finally:
+        with _INFLIGHT_LOCK:
+            _INFLIGHT.pop(digest, None)
+
+
+def _pdf_to_text_once(data: bytes) -> tuple[str, dict]:
+    # v2 (0.4.14): sayfa sınıflandırması değişti; eski (gövdesi eksik) v1 kayıtları atlanır.
+    key = "pdf-text-v2:" + hashlib.sha256(data).hexdigest()
+    if PDF_TEXT_CACHE is not None:
+        try:
+            cached = PDF_TEXT_CACHE.get(key)
+        except Exception:
+            cached = None
+        if cached:
+            return cached["text"], cached["info"]
+    import pypdfium2 as pdfium
+
+    tesseract = shutil.which("tesseract")
+    classify_errors = 0
+    with _PDFIUM_LOCK:
+        document = pdfium.PdfDocument(data)
+        try:
+            total = len(document)
+            pages = []
+            for index in range(total):
+                page = document[index]
+                text = page.get_textpage().get_text_range()
+                ok = _page_text_ok(text)
+                # MVE 0.4.14: metin katmanı var ama gövde görüntüde (yalnız üst bilgi/başlık) -> OCR adayı
+                suspect = False
+                if ok:
+                    try:
+                        suspect = _page_body_missing(page, text)
+                    except Exception:  # noqa: BLE001 - bozuk sayfa nesnesi: eski davranış (metin katmanına güven)
+                        logger.exception("page body classification failed for page %s", index + 1)
+                        classify_errors += 1
+                png = None
+                if (not ok or suspect) and tesseract and index < OCR_MAX_PAGES:
+                    image = page.render(scale=300 / 72, grayscale=True).to_pil()
+                    buffer = io.BytesIO()
+                    image.save(buffer, format="PNG")
+                    png = buffer.getvalue()
+                pages.append((text, png, ok, suspect))
+        finally:
+            document.close()
+    parts, ocr_pages, unreadable = [], 0, 0
+    ocr_numbers, body_unread = [], []
+    unreadable_numbers = []
+    # Geçici nedenle (OCR hatası/zaman aşımı, Tesseract kurulu değil) okunamayan sayfa: kalıcı önbelleğe yazılmaz.
+    # Hatasız ama boş OCR çıktısı (gerçekten boş/arka yüz sayfa) kalıcıdır: önbelleğe yazılır, uyarılar korunur.
+    transient = False
+    for index, (text, png, ok, suspect) in enumerate(pages, 1):
+        if ok and not suspect:
+            body = text.strip()
+        elif png is not None:
+            ocr_failed = False
+            try:
+                ocr = _ocr_png(png, tesseract)
+            except Exception:  # noqa: BLE001 - zaman aşımı/çalıştırma hatası: sayfa okunamadı sayılır
+                logger.exception("OCR failed for page %s", index)
+                ocr, ocr_failed = "", True
+            if ocr_failed:
+                transient = True  # OCR hata verdi: sonraki çağrıda yeniden denensin
+            if not ok and not ocr.strip():
+                # Boş OCR çıktısı sayfayı "okundu" saymaz (okunamayan sayfa). Hata değilse sonuç kalıcıdır.
+                body, unreadable = f"[Sayfa {index}: metin okunamadı]", unreadable + 1
+                unreadable_numbers.append(index)
+            elif not ok:
+                body = ocr
+                ocr_pages += 1
+                ocr_numbers.append(index)
+            elif _body_chars(ocr) > _body_chars(text):
+                # Yerel metin korunur (başlık/künye doğru); OCR gövdesi eklenir (başlık tekrarı sorun değil).
+                body = text.strip() + "\n\n" + ocr
+                ocr_pages += 1
+                ocr_numbers.append(index)
+            else:
+                body = text.strip()
+                body_unread.append(index)  # OCR gövde üretemedi: sessiz kalınmaz (hata değilse boş çıktı kalıcıdır)
+        elif ok:
+            body = text.strip()
+            body_unread.append(index)  # Tesseract yok / OCR sayfa sınırı aşıldı: gövde görüntüde kalmış olabilir
+            if not tesseract:
+                transient = True  # sınır aşımı deterministiktir; Tesseract yokluğu sonradan düzelebilir
+        else:
+            body, unreadable = f"[Sayfa {index}: metin okunamadı]", unreadable + 1
+            unreadable_numbers.append(index)
+            if not tesseract:
+                transient = True  # Tesseract sonradan kurulabilir: eksik sonuç kalıcı önbelleğe yazılmaz
+        parts.append(body if total == 1 else f"--- Sayfa {index}/{total} ---\n{body}")
+    if unreadable == total:
+        if tesseract:
+            raise PdfTextUnavailable(
+                "pdf_text_unavailable: PDF'in metin katmanı yok; OCR kurulu ama metin üretemedi "
+                "(sayfalar boş/okunamadı veya OCR sayfa sınırı aşıldı)."
+            )
+        raise PdfTextUnavailable(
+            "pdf_text_unavailable: PDF'in metin katmanı yok ve bu sunucuda OCR kurulu değil."
+        )
+    info = {
+        "text_source": "ocr" if ocr_pages else "pdf_text",
+        "pdf_pages": total,
+        "ocr_pages": ocr_pages,
+        "pages_read": total - unreadable,
+    }
+    if ocr_numbers:
+        info["ocr_page_numbers"] = ocr_numbers
+    if unreadable_numbers:
+        info["unreadable_pages"] = unreadable_numbers  # hiç okunamayan sayfalar (metin katmanı yok, OCR boş/yok)
+    if body_unread:
+        info["body_unread_pages"] = body_unread  # metin katmanında yalnız üst bilgi/başlık var, gövde okunamadı
+    if classify_errors:
+        info["classify_errors"] = classify_errors  # sayfa sınıflandırması hata verdi; o sayfalarda eski davranış
+    text = "\n\n".join(parts)
+    if PDF_TEXT_CACHE is not None and not transient:
+        try:
+            PDF_TEXT_CACHE.put(key, {"text": text, "info": info})
+        except Exception:
+            logger.exception("PDF text cache write failed")
+    return text, info
+
+
+async def _decode_content(raw: str, mime: Optional[str]) -> tuple[str, dict]:
+    """Decode a base64 document; PDFs are converted to text off the event loop."""
+    try:
+        data = base64.b64decode(raw)
+    except Exception:
+        return raw, {}
+    if "pdf" in (mime or "").lower() or data[:5] == b"%PDF-":
+        return await asyncio.to_thread(_pdf_to_text, data)
+    return data.decode("utf-8", errors="replace"), {}
 
 
 class BedestenClient:
@@ -246,9 +519,9 @@ class BedestenClient:
             data = body.get("data") or {}
             raw = data.get("content", "")
             mime = data.get("mimeType", "text/html")
-            decoded = _decode_base64(raw)
+            decoded, info = await _decode_content(raw, mime)
 
-            result = BedDocumentContent(content=decoded, mime_type=mime)
+            result = BedDocumentContent(content=decoded, mime_type=mime, **info)
             self._put_cached(cache_key, result)
             return result
         except Exception as e:
@@ -274,8 +547,10 @@ class BedestenClient:
                 return BedDocumentContent(error_message=meta.get("FMTE", "Unknown error"))
 
             data = body.get("data") or {}
-            decoded = _decode_base64(data.get("content", ""))
+            mime = data.get("mimeType", "text/html")
+            decoded, info = await _decode_content(data.get("content", ""), mime)
             return BedDocumentContent(
+                **info,
                 content=decoded,
                 mime_type=data.get("mimeType", "text/html"),
             )
@@ -345,7 +620,7 @@ class BedestenClient:
             data = body.get("data") or {}
             raw = data.get("content", "")
             mime = data.get("mimetype", data.get("mimeType", "text/html"))
-            decoded = _decode_base64(raw)
+            decoded, _info = await _decode_content(raw, mime)
 
             result = BedGerekceContent(
                 gerekce_id=data.get("gerekceId"),

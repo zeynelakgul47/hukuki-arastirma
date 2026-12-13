@@ -1,0 +1,12 @@
+[Unit]
+Description=MVE daily small-state backup (archive excluded)
+After=mve.service
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/mve/mve.env
+ExecStart=/opt/mve/current/.venv/bin/python /opt/mve/current/deploy/manage.py backup
+UMask=0077
+Nice=15
+IOSchedulingClass=idle

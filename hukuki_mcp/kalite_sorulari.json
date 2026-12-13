@@ -1,0 +1,330 @@
+{
+ "surum_taban": "0.4.34",
+ "not": "Hedefler mahkemenin kendi uyuşmazlık cümlesinden; model puanı yok.",
+ "sorular": [
+  {
+   "ad": "kelime-01",
+   "tur": "kelime",
+   "hedef": "yargitay:76675500",
+   "taban": 4,
+   "kelimeler": [
+    "masının",
+    "açıklan",
+    "aykırılıkların"
+   ]
+  },
+  {
+   "ad": "kelime-02",
+   "tur": "kelime",
+   "hedef": "yargitay:52070500",
+   "taban": 4,
+   "kelimeler": [
+    "araştırılmasının",
+    "doğup",
+    "doğmadığı"
+   ]
+  },
+  {
+   "ad": "kelime-03",
+   "tur": "kelime",
+   "hedef": "yargitay:111553400",
+   "taban": 3,
+   "kelimeler": [
+    "alıkonulması",
+    "atılı",
+    "oluşmadığının"
+   ]
+  },
+  {
+   "ad": "kelime-04",
+   "tur": "kelime",
+   "hedef": "yargitay:16652400",
+   "taban": 1,
+   "kelimeler": [
+    "oturanların",
+    "arzeden",
+    "açısından"
+   ]
+  },
+  {
+   "ad": "kelime-05",
+   "tur": "kelime",
+   "hedef": "yargitay:16292300",
+   "taban": 3,
+   "kelimeler": [
+    "tüzüğün",
+    "aykırı",
+    "edilemeyeceği"
+   ]
+  },
+  {
+   "ad": "kelime-06",
+   "tur": "kelime",
+   "hedef": "yargitay:77034000",
+   "taban": 2,
+   "kelimeler": [
+    "gerekmeyeceği",
+    "açmakta",
+    "açıldığı"
+   ]
+  },
+  {
+   "ad": "kelime-07",
+   "tur": "kelime",
+   "hedef": "yargitay:115798400",
+   "taban": 1,
+   "kelimeler": [
+    "derginin",
+    "kapağı",
+    "saldırıda"
+   ]
+  },
+  {
+   "ad": "kelime-08",
+   "tur": "kelime",
+   "hedef": "yargitay:792167800",
+   "taban": 2,
+   "kelimeler": [
+    "gelirlerinin",
+    "sakat",
+    "geldiği"
+   ]
+  },
+  {
+   "ad": "kelime-09",
+   "tur": "kelime",
+   "hedef": "yargitay:1081282900",
+   "taban": 1,
+   "kelimeler": [
+    "taahhütnameden",
+    "etmesiyle",
+    "bahsi"
+   ]
+  },
+  {
+   "ad": "kelime-10",
+   "tur": "kelime",
+   "hedef": "yargitay:1174690000",
+   "taban": 4,
+   "kelimeler": [
+    "affetmediği",
+    "affedip",
+    "açılan"
+   ]
+  },
+  {
+   "ad": "anlamsal-11",
+   "tur": "anlamsal",
+   "hedef": "yargitay:636847200",
+   "taban": 10,
+   "soru": "borçlunun ödeme şartını ihlal eylemi nedeniyle 2004 sayılı İcra ve İflas Kanunu’nun 340. maddesi uyarınca hakkında üç aya kadar tazyik hapsine karar verilen ve bu kararın infazı sırasında 26.12.2015 tarihinde Mersin Açık Ceza İnfaz Kurumundan firar eden sanığa atılı hükümlü veya tutuklunun kaçması suçunun yasal unsurları itibarıyla oluşup oluşmadığının belirlenmesine"
+  },
+  {
+   "ad": "anlamsal-12",
+   "tur": "anlamsal",
+   "hedef": "yargitay:704512900",
+   "taban": 3,
+   "soru": "sanık ... hakkında \"suç işlemek amacıyla örgüt kurma\", diğer sanıklar ..., ..., ..., ... ve ... hakkında \"suç işlemek amacıyla kurulmuş olan örgüte üye olma\" suçlarının unsurları itibarıyla oluşup oluşmadığının, bu bağlamda tüm sanıklar hakkında \"suç işlemek amacıyla teşkil edilmiş örgütün faaliyeti çerçevesinde uyuşturucu madde ticareti yapma\" suçundan kurulan mahkûmiyet hükümleri bakımından TCK'nın 188. maddesinin 5. fıkrasının uygulanma koşullarının bulunup bulunmadığının belirlenmesine"
+  },
+  {
+   "ad": "anlamsal-13",
+   "tur": "anlamsal",
+   "hedef": "yargitay:660687100",
+   "taban": 1,
+   "soru": "borçlu şirket hakkında görülen iflasın ertelenmesi davasında verilen 16.01.2012 tarihli ihtiyati tedbir kararına göre, kira bedelinin ödenmemesi nedeniyle başlatılan ilamsız tahliye takibinin durdurulup durdurulamayacağı"
+  },
+  {
+   "ad": "anlamsal-14",
+   "tur": "anlamsal",
+   "hedef": "yargitay:660669900",
+   "taban": 8,
+   "soru": "şikâyete konu Manisa ili, Ahmetli ilçesi, Yaraşlı Mahallesi, 186 ada 3 parsel sayılı taşınmazın ihalede esas alınan kıymet takdirinden, ihale tarihine kadar İİK’nın 128/a-2. maddesinde öngörülen 2 yıllık sürenin geçip geçmediği, buradan varılacak sonuca göre belirtilen taşınmaz yönünden ihalenin feshi isteminin reddinin gerekip gerekmediği"
+  },
+  {
+   "ad": "anlamsal-15",
+   "tur": "anlamsal",
+   "hedef": "yargitay:686690500",
+   "taban": 1,
+   "soru": "davalı ...’e ait “NEVİN” ibareli marka başvurusu ile davacıya ait “EVİN” esas ibareli markalar arasında, ortalama tüketici nezdinde 556 sayılı KHK’nin 8/1-b maddesi anlamında iltibas tehlikesinin bulunup bulunmadığı"
+  },
+  {
+   "ad": "anlamsal-16",
+   "tur": "anlamsal",
+   "hedef": "yargitay:858871100",
+   "taban": 1,
+   "soru": "somut olayda davacıya işveren Türk Hava Yolları A.Ş.’ye davanın yöneltilmesi için süre verilerek işverenin göstereceği deliller toplandıktan sonra sonucuna göre karar verilmesinin gerekip gerekmediği"
+  },
+  {
+   "ad": "karma-17",
+   "tur": "karma",
+   "hedef": "yargitay:685640500",
+   "taban": 10,
+   "kelimeler": [
+    "atılı",
+    "beden",
+    "bozacak"
+   ],
+   "soru": "sanığa atılı beden veya ruh sağlığını bozacak şekilde nitelikli cinsel saldırı ve kişiyi hürriyetinden yoksun kılma suçlarının sabit olup olmadığının belirlenmesine"
+  },
+  {
+   "ad": "karma-18",
+   "tur": "karma",
+   "hedef": "yargitay:826234300",
+   "taban": 2,
+   "kelimeler": [
+    "kurulmadığının",
+    "birliğini",
+    "araştırmayla"
+   ],
+   "soru": "sanık hakkında Devletin birliğini ve ülke bütünlüğünü bozma suçundan eksik araştırmayla mahkumiyet hükmü kurulup kurulmadığının belirlenmesine"
+  },
+  {
+   "ad": "karma-19",
+   "tur": "karma",
+   "hedef": "yargitay:1031571000",
+   "taban": 6,
+   "kelimeler": [
+    "tasarlayarak",
+    "maktule",
+    "işlemediğinin"
+   ],
+   "soru": "sanığın maktule yönelik gerçekleştirdiği kasten öldürme eylemini tasarlayarak işleyip işlemediğinin belirlenmesine"
+  },
+  {
+   "ad": "karma-20",
+   "tur": "karma",
+   "hedef": "yargitay:1230642100",
+   "taban": 7,
+   "kelimeler": [
+    "intihara",
+    "mecbur",
+    "düzenlenen"
+   ],
+   "soru": "sanıkların eylemlerinin TCK'nın 84/2. maddesinde düzenlenen intihara yönlendirme suçunu mu yoksa aynı Kanun'un 84/4. maddesinde düzenlenen intihara mecbur etmek suretiyle nitelikli kasten öldürme suçunu mu oluşturduğunun belirlenmesine"
+  },
+  {
+   "ad": "karma-21",
+   "tur": "karma",
+   "hedef": "yargitay:686795800",
+   "taban": 6,
+   "kelimeler": [
+    "işletenlik",
+    "savunan",
+    "süreliğine"
+   ],
+   "soru": "sahibi olduğu aracı uzun süreliğine kiraya verdiğini ve trafik kazasının da bu sürede meydana geldiğini savunan davalının işletenlik sıfatının kalkıp kalmadığı ve mahkemece bu kapsamda yapılan araştırma ve incelemenin yeterli olup olmadığı"
+  },
+  {
+   "ad": "karma-22",
+   "tur": "karma",
+   "hedef": "yargitay:848345800",
+   "taban": 2,
+   "kelimeler": [
+    "açılan",
+    "davada",
+    "dayalı"
+   ],
+   "soru": "3194 sayılı İmar Kanunu’nun 18. maddesinin uygulanması sonucu fazla kesilen DOP nedenine dayalı tazminat istemiyle açılan eldeki davada, adli yargı yerinin mi yoksa idari yargı yerinin mi görevli olduğu"
+  },
+  {
+   "ad": "karma-23",
+   "tur": "karma",
+   "hedef": "yargitay:919415100",
+   "taban": 6,
+   "kelimeler": [
+    "iktisapta",
+    "iyiniyetle",
+    "ifadesini"
+   ],
+   "soru": "da taşınmazı ...'den devralan dava dışı...'in ve daha sonra da davalının iyiniyetle iktisapta bulunup bulunmadığı, dolayısıyla TMK’nın 1023 üncü maddesinde ifadesini bulan tapu siciline güven ilkesi kapsamında davalının iktisabının korunup korunmayacağı"
+  },
+  {
+   "ad": "karma-24",
+   "tur": "karma",
+   "hedef": "yargitay:1103902900",
+   "taban": 6,
+   "kelimeler": [
+    "evladı",
+    "açılan",
+    "davada"
+   ],
+   "soru": "hasımsız olarak açılan vakıf evladı olduğunun tespitine ilişkin eldeki davada, sonradan mahkeme ara kararı uyarınca 5737 sayılı Vakıflar Kanunu’nun 76 ncı maddesi ve Vakıflar Yönetmeliğinin 28 inci maddesine göre yasal hasım olan ... ile ilgili vakıf yönetimlerine davanın yöneltilmesi suretiyle taraf teşkilinin usulüne uygun şekilde sağlandığının kabul edilip edilemeyeceği"
+  },
+  {
+   "ad": "karma-25",
+   "tur": "karma",
+   "hedef": "yargitay:1157390500",
+   "taban": 4,
+   "kelimeler": [
+    "anonim",
+    "babasının",
+    "genel"
+   ],
+   "soru": "somut olayda dava dışı anonim şirketin kurucu ortağı ve yönetim kurulu üyesi olan babasının 25.01.1986 tarihinde vefatı üzerine 10.06.1989 tarihinde yapılan olağan genel kurulda yönetim kurulu üyeliğine seçilen davacının 07.12.1985-31.07.1989 tarihleri arasında 1479 sayılı Kanun kapsamında sigortalı olduğunun tespitini talep ettiği eldeki davada; 1479 sayılı kanunun 24. maddesinin “g” bendi kapsamında bir değerlendirme yapılarak sonucuna göre karar verilmesinin gerekip gerekmediği"
+  },
+  {
+   "ad": "karma-26",
+   "tur": "karma",
+   "hedef": "yargitay:1212517000",
+   "taban": 7,
+   "kelimeler": [
+    "önalım",
+    "ankara",
+    "davada"
+   ],
+   "soru": "önalım hakkına dayalı tapu iptali ve tescil istemine ilişkin eldeki davada, dava konusu taşınmazda paydaş olan davalıların kamulaştırmasız el atma nedeniyle Ankara Büyükşehir Belediye Başkanlığına karşı tazminat davası açmalarının önalım hakkına etkisinin bulunup bulunmadığı, buradan varılacak sonuca göre davalı ... dışındaki diğer davalılar yönünden davacının önalım hakkının doğup doğmadığı"
+  },
+  {
+   "ad": "kunye-01",
+   "tur": "kunye",
+   "hedef": "yargitay:16465900",
+   "esas_no": "2005/64",
+   "karar_no": "2005/106",
+   "source": "yargitay"
+  },
+  {
+   "ad": "kunye-02",
+   "tur": "kunye",
+   "hedef": "yargitay:208936500",
+   "esas_no": "2015/966",
+   "karar_no": "2016/254",
+   "source": "yargitay"
+  },
+  {
+   "ad": "kunye-03",
+   "tur": "kunye",
+   "hedef": "yargitay:411351300",
+   "esas_no": "2014/821",
+   "karar_no": "2018/45",
+   "source": "yargitay"
+  },
+  {
+   "ad": "kunye-04",
+   "tur": "kunye",
+   "hedef": "yargitay:569980600",
+   "esas_no": "2018/326",
+   "karar_no": "2019/633",
+   "source": "yargitay"
+  },
+  {
+   "ad": "kunye-05",
+   "tur": "kunye",
+   "hedef": "yargitay:76960300",
+   "esas_no": "2009/391",
+   "karar_no": "2009/443",
+   "source": "yargitay"
+  },
+  {
+   "ad": "mevzuat-01",
+   "tur": "mevzuat",
+   "phrase": "Türk Borçlar Kanunu",
+   "hedef": "6098"
+  },
+  {
+   "ad": "mevzuat-02",
+   "tur": "mevzuat",
+   "phrase": "Türk Ceza Kanunu",
+   "hedef": "5237"
+  }
+ ]
+}

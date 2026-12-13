@@ -75,6 +75,15 @@ class BedDocumentContent(BaseModel):
     content: str = ""  # decoded HTML/text
     mime_type: Optional[str] = None
     error_message: Optional[str] = None
+    # MVE: how a PDF's text was obtained ("pdf_text" or "ocr") and its coverage.
+    text_source: Optional[str] = None
+    pdf_pages: Optional[int] = None
+    ocr_pages: Optional[int] = None
+    pages_read: Optional[int] = None
+    # MVE 0.4.14: OCR ile okunan sayfa numaraları; gövdesi görüntü olup okunamayan (yalnız üst bilgi/başlık
+    # metni olan) sayfalar.
+    ocr_page_numbers: Optional[List[int]] = None
+    body_unread_pages: Optional[List[int]] = None
 
 
 class BedGerekceContent(BaseModel):

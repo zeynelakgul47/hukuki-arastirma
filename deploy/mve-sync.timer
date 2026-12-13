@@ -1,0 +1,13 @@
+[Unit]
+Description=Run MVE gap-driven archive sync every three hours
+
+[Timer]
+# Each run stops itself after MVE_SYNC_BUDGET_MINUTES (default 165) and the
+# next run resumes the queue, so a large backlog is worked off continuously.
+OnCalendar=*-*-* 00/3:05:00 Europe/Istanbul
+Persistent=true
+RandomizedDelaySec=5m
+Unit=mve-sync.service
+
+[Install]
+WantedBy=timers.target

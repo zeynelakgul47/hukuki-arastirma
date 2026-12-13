@@ -1,18 +1,21 @@
 """SQLite cache: içtihat full text + daire/künye + konu etiketleri. Mevzuat metni kaynak değil."""
+
 from __future__ import annotations
 
 import json
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from collections.abc import Iterable
+from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any
 
 _lock = threading.Lock()
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class IctihatCache:
@@ -21,13 +24,19 @@ class IctihatCache:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init()
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
+    @contextmanager
+    def _connect(self):
+        conn = sqlite3.connect(self.db_path, timeout=30)
         conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def _init(self) -> None:
         with _lock, self._connect() as conn:
+            conn.execute("PRAGMA journal_mode=WAL")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS ictihat (
@@ -87,7 +96,7 @@ class IctihatCache:
             )
             conn.commit()
 
-    def get_ictihat(self, document_id: str) -> Optional[dict[str, Any]]:
+    def get_ictihat(self, document_id: str) -> dict[str, Any] | None:
         with _lock, self._connect() as conn:
             row = conn.execute(
                 """
@@ -123,18 +132,34 @@ class IctihatCache:
             "cache_hit": True,
         }
 
+    def source_document(self, key: str, value: dict | None = None):
+        """Cache exact source-tool payloads without treating them as current law."""
+        with _lock, self._connect() as con:
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS source_documents (key TEXT PRIMARY KEY, payload TEXT NOT NULL, fetched_at TEXT NOT NULL)"
+            )
+            if value is not None:
+                con.execute(
+                    "INSERT OR REPLACE INTO source_documents VALUES(?,?,?)",
+                    (key, json.dumps(value, ensure_ascii=False), _utc_now()),
+                )
+            row = con.execute(
+                "SELECT payload,fetched_at FROM source_documents WHERE key=?", (key,)
+            ).fetchone()
+        return {"data": json.loads(row[0]), "fetched_at": row[1]} if row else None
+
     def put_ictihat(
         self,
         document_id: str,
         markdown: str,
-        metadata: Optional[dict] = None,
+        metadata: dict | None = None,
         *,
-        birim_adi: Optional[str] = None,
-        esas_no: Optional[str] = None,
-        karar_no: Optional[str] = None,
-        karar_tarihi: Optional[str] = None,
-        court_type: Optional[str] = None,
-        tags: Optional[Iterable[str]] = None,
+        birim_adi: str | None = None,
+        esas_no: str | None = None,
+        karar_no: str | None = None,
+        karar_tarihi: str | None = None,
+        court_type: str | None = None,
+        tags: Iterable[str] | None = None,
     ) -> None:
         now = _utc_now()
         meta = dict(metadata or {})
@@ -142,16 +167,18 @@ class IctihatCache:
         esas_no = esas_no or meta.get("esasNo") or meta.get("esas_no")
         karar_no = karar_no or meta.get("kararNo") or meta.get("karar_no")
         karar_tarihi = (
-            karar_tarihi
-            or meta.get("kararTarihiStr")
-            or meta.get("karar_tarihi")
+            karar_tarihi or meta.get("kararTarihiStr") or meta.get("karar_tarihi")
         )
         item = meta.get("itemType") or {}
         if isinstance(item, dict):
             court_type = court_type or item.get("name") or item.get("description")
         court_type = court_type or meta.get("court_type")
-        payload = json.dumps(meta, ensure_ascii=False)
         with _lock, self._connect() as conn:
+            previous = conn.execute(
+                "SELECT metadata_json FROM ictihat WHERE document_id=?", (document_id,)
+            ).fetchone()
+            old_meta = json.loads(previous[0] or "{}") if previous else {}
+            payload = json.dumps({**old_meta, **meta}, ensure_ascii=False)
             conn.execute(
                 """
                 INSERT INTO ictihat(
@@ -160,9 +187,9 @@ class IctihatCache:
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(document_id) DO UPDATE SET
-                    markdown=COALESCE(excluded.markdown, ictihat.markdown),
+                    markdown=COALESCE(NULLIF(excluded.markdown, ''), ictihat.markdown),
                     metadata_json=excluded.metadata_json,
-                    fetched_at=excluded.fetched_at,
+                    fetched_at=CASE WHEN length(excluded.markdown)>0 THEN excluded.fetched_at ELSE ictihat.fetched_at END,
                     birim_adi=COALESCE(excluded.birim_adi, ictihat.birim_adi),
                     esas_no=COALESCE(excluded.esas_no, ictihat.esas_no),
                     karar_no=COALESCE(excluded.karar_no, ictihat.karar_no),
@@ -182,7 +209,9 @@ class IctihatCache:
                 ),
             )
             if markdown:
-                conn.execute("DELETE FROM ictihat_fts WHERE document_id = ?", (document_id,))
+                conn.execute(
+                    "DELETE FROM ictihat_fts WHERE document_id = ?", (document_id,)
+                )
                 conn.execute(
                     "INSERT INTO ictihat_fts(document_id, markdown) VALUES (?, ?)",
                     (document_id, markdown),
@@ -263,13 +292,28 @@ class IctihatCache:
                 FROM ictihat_fts f
                 LEFT JOIN ictihat i ON i.document_id = f.document_id
                 WHERE ictihat_fts MATCH ?
+                ORDER BY bm25(ictihat_fts)
                 LIMIT ?
                 """,
                 (query, limit),
             ).fetchall()
         return [dict(r) for r in rows]
 
-    def remember_mevzuat(self, mevzuat_id: str, mevzuat_no: Optional[str], title: Optional[str], content_hash: Optional[str]) -> Optional[str]:
+    def mevzuat_title(self, mevzuat_id: str) -> str | None:
+        """mevzuat_ara'da görülmüş mevzuatın adı (Resmî Gazete değişiklik kontrolü için)."""
+        with _lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT title FROM mevzuat_meta WHERE mevzuat_id = ?", (mevzuat_id,)
+            ).fetchone()
+        return row["title"] if row and row["title"] else None
+
+    def remember_mevzuat(
+        self,
+        mevzuat_id: str,
+        mevzuat_no: str | None,
+        title: str | None,
+        content_hash: str | None,
+    ) -> str | None:
         now = _utc_now()
         with _lock, self._connect() as conn:
             prev = conn.execute(
@@ -281,14 +325,19 @@ class IctihatCache:
                 INSERT INTO mevzuat_meta(mevzuat_id, mevzuat_no, title, content_hash, last_seen_at)
                 VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT(mevzuat_id) DO UPDATE SET
-                    mevzuat_no=excluded.mevzuat_no,
-                    title=excluded.title,
-                    content_hash=excluded.content_hash,
+                    mevzuat_no=COALESCE(excluded.mevzuat_no, mevzuat_meta.mevzuat_no),
+                    title=COALESCE(excluded.title, mevzuat_meta.title),
+                    content_hash=COALESCE(excluded.content_hash, mevzuat_meta.content_hash),
                     last_seen_at=excluded.last_seen_at
                 """,
                 (mevzuat_id, mevzuat_no, title, content_hash, now),
             )
             conn.commit()
-        if prev and prev["content_hash"] and content_hash and prev["content_hash"] != content_hash:
+        if (
+            prev
+            and prev["content_hash"]
+            and content_hash
+            and prev["content_hash"] != content_hash
+        ):
             return prev["content_hash"]
         return None

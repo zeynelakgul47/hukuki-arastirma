@@ -20,6 +20,7 @@ except Exception:
 
 import asyncio
 import atexit
+import sys
 import logging
 import httpx
 import json
@@ -47,11 +48,21 @@ class ToolError(Exception):
 root_logger = logging.getLogger()
 root_logger.setLevel(logging.INFO)
 
-console_handler = logging.StreamHandler()
+console_handler = logging.StreamHandler(sys.__stderr__)
 log_formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 console_handler.setFormatter(log_formatter)
 console_handler.setLevel(logging.INFO)
 root_logger.addHandler(console_handler)
+# Bu kayıtçılar aramaların sorgu metnini INFO'da yazar; sorgular günlükte kalmasın
+# (429 gibi uyarılar WARNING olarak görünmeye devam eder).
+for _noisy in (
+    "bedesten_mcp_module.client", "mcp_server_main", "anayasa_mcp_module.api_client",
+    "kvkk_mcp_module.client", "rekabet_mcp_module.client", "btk_mcp_module.client",
+    "sayistay_mcp_module.client", "uyusmazlik_mcp_module.client", "emsal_mcp_module.client",
+    "kik_mcp_module.client_v2", "danistay_mcp_module.client", "yargitay_mcp_module.client",
+    "httpx",  # her isteği tam URL'siyle (arama kelimesi dahil) INFO'da yazar
+):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
 # --- Logging Configuration End ---
@@ -705,7 +716,16 @@ async def get_emsal_document_markdown(id: str) -> Dict[str, Any]:
     if not id or not id.strip(): raise ValueError("Document ID required for Emsal.")
     try:
         result = await emsal_client_instance.get_decision_document_as_markdown(id)
-        return result.model_dump()
+        payload = result.model_dump()
+        if not (payload.get("markdown_content") or "").strip():
+            # UYAP kayıt için 200 döndü ama metin vermedi: ham doğrulama hatası yerine açık sonuç.
+            payload["error"] = "document_empty"
+            payload["error_message"] = (
+                "UYAP bu emsal kaydı için metin döndürmedi (kayıt boş ya da kaldırılmış olabilir). "
+                "Bu, kararın bulunmadığını kanıtlamaz; aynı karar başka kaynakta (ictihat_getir) aranabilir."
+            )
+            payload["partial"] = True
+        return payload
     except Exception:
         logger.exception("Error in tool 'get_emsal_document_markdown'.")
         raise

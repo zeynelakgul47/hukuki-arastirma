@@ -10,7 +10,7 @@ import os
 import re
 import io
 import time
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 from .models import (
     EmsalSearchRequest,
@@ -113,7 +113,7 @@ class EmsalApiClient:
                 "X-Requested-With": "XMLHttpRequest",
             },
             timeout=request_timeout,
-            verify=False # As per user's original FastAPI code
+            # MVE: TLS verification enabled; the site has a valid certificate.
         )
         self._bucket = _TokenBucket(
             capacity=self._DEFAULT_CAPACITY,
@@ -225,7 +225,7 @@ class EmsalApiClient:
             html_stream = io.BytesIO(html_bytes)
             
             # Pass BytesIO stream to MarkItDown to avoid temp file creation
-            md_converter = MarkItDown()
+            md_converter = get_markitdown()
             conversion_result = md_converter.convert(html_stream)
             markdown_text = conversion_result.text_content
             logger.info("EmsalApiClient: HTML to Markdown conversion successful.")
@@ -256,7 +256,7 @@ class EmsalApiClient:
 
             if not isinstance(html_content_from_api, str) or not html_content_from_api.strip():
                 logger.warning(f"EmsalApiClient: Received empty or non-string HTML in 'data' field for Emsal ID {id}.")
-                return EmsalDocumentMarkdown(id=id, markdown_content=None, source_url=source_url)
+                return EmsalDocumentMarkdown(id=id, markdown_content="", source_url=source_url)
 
             markdown_content = await asyncio.to_thread(self._clean_html_and_convert_to_markdown_emsal, html_content_from_api)
 

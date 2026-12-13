@@ -6,7 +6,7 @@ import io
 import logging
 import math
 from typing import Optional, Any, Dict
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 from .models import (
     GibSearchRequest,
@@ -209,7 +209,7 @@ class GibApiClient:
         try:
             html_bytes = html_content.encode("utf-8")
             html_stream = io.BytesIO(html_bytes)
-            md_converter = MarkItDown(enable_plugins=False)
+            md_converter = get_markitdown()
             result = md_converter.convert(html_stream)
             return result.text_content
         except Exception as e:

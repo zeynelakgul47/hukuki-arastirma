@@ -31,6 +31,10 @@ class BedestenSearchData(BaseModel):
     kararTarihiEnd: Optional[str] = Field(None, description="End date (ISO 8601 format)")
     sortFields: List[str] = Field(default=["KARAR_TARIHI"], description="Sort fields")
     sortDirection: str = Field(default="desc", description="Sort direction (asc/desc)")
+    esasNoYil: Optional[int] = None
+    esasNoSira: Optional[int] = None
+    kararNoYil: Optional[int] = None
+    kararNoSira: Optional[int] = None
 
 class BedestenSearchRequest(BaseModel):
     data: BedestenSearchData

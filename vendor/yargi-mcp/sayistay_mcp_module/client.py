@@ -9,7 +9,7 @@ import logging
 import html
 import io
 from urllib.parse import urlencode, urljoin
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 from .models import (
     GenelKurulSearchRequest, GenelKurulSearchResponse, GenelKurulDecision,
@@ -535,17 +535,19 @@ class SayistayApiClient:
             # Parse response
             decisions = []
             for item in response_json.get('data', []):
+                # MVE 0.4.14: null alanlara (ILAMNO vb.) dayanıklı; KARARNO sağ boşlukla (CHAR(10)) gelir.
+                karar_no = item.get('KARARNO')
                 decisions.append(DaireDecision(
                     id=item['Id'],
-                    yargilama_dairesi=item['YARGILAMADAIRESI'],
-                    karar_tarih=item['KARARTRH'],
-                    karar_no=item['KARARNO'],
-                    ilam_no=item.get('ILAMNO'),  # Use get() to handle None values
-                    madde_no=item['MADDENO'],
-                    kamu_idaresi_turu=item['KAMUIDARESITURU'],
-                    hesap_yili=item['HESAPYILI'],
-                    web_karar_konusu=item['WEBKARARKONUSU'],
-                    web_karar_metni=item['WEBKARARMETNI']
+                    yargilama_dairesi=item.get('YARGILAMADAIRESI'),
+                    karar_tarih=item.get('KARARTRH'),
+                    karar_no=karar_no.strip() if isinstance(karar_no, str) else karar_no,
+                    ilam_no=item.get('ILAMNO') or "",
+                    madde_no=item.get('MADDENO'),
+                    kamu_idaresi_turu=item.get('KAMUIDARESITURU'),
+                    hesap_yili=item.get('HESAPYILI'),
+                    web_karar_konusu=item.get('WEBKARARKONUSU'),
+                    web_karar_metni=item.get('WEBKARARMETNI')
                 ))
             
             return DaireSearchResponse(
@@ -562,6 +564,22 @@ class SayistayApiClient:
             logger.error(f"Error processing Daire search: {e}")
             raise
 
+    @staticmethod
+    def _decision_body_html(html_content: str) -> str:
+        """MVE: yalnız karar gövdesi (künye + KARAR; div[role=main]); site menüsü/altbilgi ve gezinme bağlantıları
+        atılır. Gövde bulunamazsa sayfa olduğu gibi döner (metin kaybı olmasın)."""
+        soup = BeautifulSoup(html_content, "html.parser")
+        main = soup.select_one("[role=main]")
+        if main is None or not main.get_text(strip=True):
+            return html_content
+        for tag in main.select("script, style, nav, .breadcrumb"):
+            tag.decompose()
+        for link in main.find_all(["a", "button"]):
+            if link.get_text(" ", strip=True) in ("Listeye Dön", "Yazdır", "Ana Sayfa"):
+                link.decompose()
+        # Parça HTML MarkItDown'da HTML sayılmaz (ham etiketler kalır): tam belge olarak ver.
+        return f'<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>{main}</body></html>'
+
     def _convert_html_to_markdown(self, html_content: str) -> Optional[str]:
         """Convert HTML content to Markdown using MarkItDown with BytesIO to avoid filename length issues."""
         if not html_content:
@@ -573,7 +591,7 @@ class SayistayApiClient:
             html_stream = io.BytesIO(html_bytes)
             
             # Pass BytesIO stream to MarkItDown to avoid temp file creation
-            md_converter = MarkItDown()
+            md_converter = get_markitdown()
             result = md_converter.convert(html_stream)
             markdown_content = result.text_content
             
@@ -658,7 +676,9 @@ class SayistayApiClient:
                 )
             
             # Convert HTML to Markdown using existing method
-            markdown_content = await asyncio.to_thread(self._convert_html_to_markdown, html_content)
+            markdown_content = await asyncio.to_thread(  # ayıklama da iş parçacığında (BeautifulSoup)
+                lambda: self._convert_html_to_markdown(self._decision_body_html(html_content))
+            )
             
             if markdown_content and "Error converting HTML content" not in markdown_content:
                 logger.info(f"Successfully retrieved and converted document {decision_id} to Markdown")

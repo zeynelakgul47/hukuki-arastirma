@@ -12,11 +12,11 @@ import io
 import logging
 import re
 from typing import Dict, List, Optional
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 from bs4 import BeautifulSoup
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 from .models import (
     UyusmazlikSearchRequest,
@@ -51,9 +51,25 @@ class UyusmazlikApiClient:
                 "Referer": self.BASE_URL + "/",
             },
             timeout=request_timeout,
-            verify=False,
             follow_redirects=True,
         )
+
+    @classmethod
+    def _checked_document_url(cls, url: str) -> str:
+        """MVE: only fetch decision PDFs from the court's own /Uploads/ folder (SSRF guard)."""
+        parts = urlsplit(urljoin(cls.BASE_URL + "/", (url or "").strip()))
+        if (
+            parts.scheme != "https"
+            or parts.hostname != "kararlar.uyusmazlik.gov.tr"
+            or parts.port not in (None, 443)
+            or parts.username
+            or parts.password
+            or not parts.path.lower().startswith("/uploads/")
+        ):
+            raise ValueError(
+                "Yalnız https://kararlar.uyusmazlik.gov.tr/Uploads/ altındaki karar belgeleri alınabilir."
+            )
+        return parts.geturl()
 
     @staticmethod
     def _extract_hidden_fields(html_content: str) -> Dict[str, str]:
@@ -152,7 +168,7 @@ class UyusmazlikApiClient:
     def _convert_pdf_to_markdown(self, pdf_bytes: bytes) -> Optional[str]:
         try:
             pdf_stream = io.BytesIO(pdf_bytes)
-            conversion_result = MarkItDown().convert(pdf_stream, file_extension=".pdf")
+            conversion_result = get_markitdown().convert(pdf_stream, file_extension=".pdf")
             return conversion_result.text_content
         except Exception as e:
             logger.error("UyusmazlikApiClient: PDF to Markdown conversion error: %s", e)
@@ -160,12 +176,24 @@ class UyusmazlikApiClient:
 
     async def get_decision_document_as_markdown(self, document_url: str) -> UyusmazlikDocumentMarkdown:
         """Fetch an Uyuşmazlık decision PDF and return its content as Markdown."""
+        document_url = self._checked_document_url(document_url)
         logger.info("UyusmazlikApiClient: Fetching document PDF from %s", document_url)
         try:
-            response = await self.http_client.get(
-                document_url,
-                headers={"Accept": "application/pdf,*/*"},
-            )
+            # Follow redirects by hand so every hop passes the same host check.
+            target = document_url
+            for _ in range(4):
+                response = await self.http_client.get(
+                    target,
+                    headers={"Accept": "application/pdf,*/*"},
+                    follow_redirects=False,
+                )
+                if not response.is_redirect:
+                    break
+                target = self._checked_document_url(
+                    urljoin(target, response.headers.get("location", ""))
+                )
+            else:
+                raise ValueError("Uyuşmazlık belgesi çok fazla yönlendirme yaptı.")
             response.raise_for_status()
             markdown_content = await asyncio.to_thread(self._convert_pdf_to_markdown, response.content)
             return UyusmazlikDocumentMarkdown(source_url=document_url, markdown_content=markdown_content)
