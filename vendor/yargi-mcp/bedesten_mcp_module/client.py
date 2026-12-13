@@ -9,12 +9,15 @@ import time
 from typing import Optional
 
 import httpx
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 from .models import (
-    BedestenSearchRequest, BedestenSearchResponse,
-    BedestenDocumentRequest, BedestenDocumentResponse,
-    BedestenDocumentMarkdown, BedestenDocumentRequestData
+    BedestenSearchRequest,
+    BedestenSearchResponse,
+    BedestenDocumentRequest,
+    BedestenDocumentResponse,
+    BedestenDocumentMarkdown,
+    BedestenDocumentRequestData,
 )
 from .enums import get_full_birim_adi
 
@@ -86,25 +89,30 @@ class _TokenBucket:
         self._tokens = 0.0
         self._last = time.monotonic()
 
+
 class BedestenApiClient:
     """
     API Client for Bedesten (bedesten.adalet.gov.tr) - Alternative legal decision search system.
     Currently used for Yargıtay decisions, but can be extended for other court types.
     """
+
     BASE_URL = "https://bedesten.adalet.gov.tr"
     SEARCH_ENDPOINT = "/emsal-karar/searchDocuments"
     DOCUMENT_ENDPOINT = "/emsal-karar/getDocumentContent"
-    
+
     # Measured limit (per source IP): 10 requests per 30s window with full
     # refill (≈ 1 token / 3s steady). We default to 1-token capacity and
     # 3.5s spacing (no burst, ~14% safety margin). Override via env:
     #   BEDESTEN_RATE_CAPACITY (default 1)
     #   BEDESTEN_RATE_REFILL_S (default 3.5; seconds per token)
-    #   BEDESTEN_RATE_MAX_WAIT_S (default 8.0; max seconds to wait in the
-    #     local bucket before returning a structured 429 to the caller)
+    #   BEDESTEN_RATE_MAX_WAIT_S (default 90.0; maximum wait for a quota
+    #     window before returning an explicit error to the caller)
     _DEFAULT_CAPACITY = int(os.getenv("BEDESTEN_RATE_CAPACITY", "1"))
     _DEFAULT_REFILL_S = float(os.getenv("BEDESTEN_RATE_REFILL_S", "3.5"))
-    _DEFAULT_MAX_WAIT_S = float(os.getenv("BEDESTEN_RATE_MAX_WAIT_S", "8.0"))
+    _DEFAULT_MAX_WAIT_S = float(os.getenv("BEDESTEN_RATE_MAX_WAIT_S", "90.0"))
+    _MAX_429_RETRIES = 2
+    # A hung conversion thread cannot be cancelled; bound the wait so callers recover.
+    _CONVERT_TIMEOUT_S = float(os.getenv("BEDESTEN_CONVERT_TIMEOUT_S", "150.0"))
 
     def __init__(self, request_timeout: float = 60.0):
         self.http_client = httpx.AsyncClient(
@@ -119,14 +127,19 @@ class BedestenApiClient:
                 "Sec-Fetch-Dest": "empty",
                 "Sec-Fetch-Mode": "cors",
                 "Sec-Fetch-Site": "same-site",
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
             },
-            timeout=request_timeout
+            timeout=request_timeout,
         )
         self._bucket = _TokenBucket(
             capacity=self._DEFAULT_CAPACITY,
             refill_per_s=1.0 / self._DEFAULT_REFILL_S,
         )
+
+    @staticmethod
+    def _converter():
+        """Process-wide MarkItDown (see shared_markitdown)."""
+        return get_markitdown()
 
     def _handle_429(self, response: httpx.Response, op: str) -> None:
         """Apply back-pressure to the shared bucket based on Retry-After."""
@@ -141,34 +154,57 @@ class BedestenApiClient:
         logger.warning(
             f"BedestenApiClient: 429 on {op}; bucket paused {retry_after + 0.5:.1f}s"
         )
-    
-    async def search_documents(self, search_request: BedestenSearchRequest) -> BedestenSearchResponse:
+
+    async def _post_with_quota_wait(
+        self, endpoint: str, payload: dict, op: str
+    ) -> httpx.Response:
+        """Wait through Bedesten quota windows and retry 429 responses.
+
+        A result is never presented as a successful document/search when the
+        service has only returned a rate-limit response. The caller receives
+        an error after bounded retries so the model can report the limitation.
+        """
+        for attempt in range(self._MAX_429_RETRIES + 1):
+            await self._bucket.acquire(max_wait=self._DEFAULT_MAX_WAIT_S)
+            response = await self.http_client.post(endpoint, json=payload)
+            if response.status_code != 429:
+                return response
+            self._handle_429(response, op)
+            if attempt == self._MAX_429_RETRIES:
+                response.raise_for_status()
+        raise AssertionError("unreachable")
+
+    async def search_documents(
+        self, search_request: BedestenSearchRequest
+    ) -> BedestenSearchResponse:
         """
         Search for documents using Bedesten API.
         Currently supports: YARGITAYKARARI, DANISTAYKARARI, YERELHUKMAHKARARI, etc.
         """
-        logger.info(f"BedestenApiClient: Searching documents with phrase: {search_request.data.phrase}")
-        
+        logger.info(
+            f"BedestenApiClient: Searching documents with phrase: {search_request.data.phrase}"
+        )
+
         # Map abbreviated birimAdi to full Turkish name before sending to API
         original_birim_adi = search_request.data.birimAdi
         mapped_birim_adi = get_full_birim_adi(original_birim_adi)
         search_request.data.birimAdi = mapped_birim_adi
         if original_birim_adi != "ALL":
-            logger.info(f"BedestenApiClient: Mapped birimAdi '{original_birim_adi}' to '{mapped_birim_adi}'")
-        
+            logger.info(
+                f"BedestenApiClient: Mapped birimAdi '{original_birim_adi}' to '{mapped_birim_adi}'"
+            )
+
         try:
             # Create request dict and remove birimAdi if empty
-            request_dict = search_request.model_dump()
+            request_dict = search_request.model_dump(exclude_none=True)
+            if not request_dict["data"]["phrase"]:
+                del request_dict["data"]["phrase"]
             if not request_dict["data"]["birimAdi"]:  # Remove if empty string
                 del request_dict["data"]["birimAdi"]
-            
-            await self._bucket.acquire(max_wait=self._DEFAULT_MAX_WAIT_S)
-            response = await self.http_client.post(
-                self.SEARCH_ENDPOINT,
-                json=request_dict
+
+            response = await self._post_with_quota_wait(
+                self.SEARCH_ENDPOINT, request_dict, "search"
             )
-            if response.status_code == 429:
-                self._handle_429(response, "search")
             response.raise_for_status()
             response_json = response.json()
 
@@ -181,127 +217,139 @@ class BedestenApiClient:
         except Exception as e:
             logger.error(f"BedestenApiClient: Error processing search response: {e}")
             raise
-    
-    async def get_document_as_markdown(self, document_id: str) -> BedestenDocumentMarkdown:
+
+    async def get_document_as_markdown(
+        self, document_id: str
+    ) -> BedestenDocumentMarkdown:
         """
         Get document content and convert to markdown.
         Handles both HTML (text/html) and PDF (application/pdf) content types.
         """
-        logger.info(f"BedestenApiClient: Fetching document for markdown conversion (ID: {document_id})")
-        
+        logger.info(
+            f"BedestenApiClient: Fetching document for markdown conversion (ID: {document_id})"
+        )
+
         try:
             # Prepare request
             doc_request = BedestenDocumentRequest(
                 data=BedestenDocumentRequestData(documentId=document_id)
             )
-            
+
             # Get document
-            await self._bucket.acquire(max_wait=self._DEFAULT_MAX_WAIT_S)
-            response = await self.http_client.post(
+            response = await self._post_with_quota_wait(
                 self.DOCUMENT_ENDPOINT,
-                json=doc_request.model_dump()
+                doc_request.model_dump(),
+                f"document {document_id}",
             )
-            if response.status_code == 429:
-                self._handle_429(response, f"document {document_id}")
             response.raise_for_status()
             response_json = response.json()
             doc_response = BedestenDocumentResponse(**response_json)
-            
+
             # Add null safety checks for document data
-            if not hasattr(doc_response, 'data') or doc_response.data is None:
+            if not hasattr(doc_response, "data") or doc_response.data is None:
                 raise ValueError("Document response does not contain data")
-            
-            if not hasattr(doc_response.data, 'content') or doc_response.data.content is None:
+
+            if (
+                not hasattr(doc_response.data, "content")
+                or doc_response.data.content is None
+            ):
                 raise ValueError("Document data does not contain content")
-                
-            if not hasattr(doc_response.data, 'mimeType') or doc_response.data.mimeType is None:
+
+            if (
+                not hasattr(doc_response.data, "mimeType")
+                or doc_response.data.mimeType is None
+            ):
                 raise ValueError("Document data does not contain mimeType")
-            
+
             # Decode base64 content with error handling
             try:
                 content_bytes = base64.b64decode(doc_response.data.content)
             except Exception as e:
                 raise ValueError(f"Failed to decode base64 content: {str(e)}")
-            
+
             mime_type = doc_response.data.mimeType
-            
+
             logger.info(f"BedestenApiClient: Document mime type: {mime_type}")
-            
+
             # Convert to markdown based on mime type. markitdown is sync and
             # PDF parsing in particular can block the event-loop for seconds,
             # which on a single-worker uvicorn deployment stalls every other
             # in-flight MCP request and new TLS handshakes. Offload to a
             # thread so the event-loop stays responsive.
             if mime_type == "text/html":
-                html_content = content_bytes.decode('utf-8')
-                markdown_content = await asyncio.to_thread(
-                    self._convert_html_to_markdown, html_content
+                html_content = content_bytes.decode("utf-8")
+                markdown_content = await asyncio.wait_for(
+                    asyncio.to_thread(self._convert_html_to_markdown, html_content),
+                    self._CONVERT_TIMEOUT_S,
                 )
             elif mime_type == "application/pdf":
-                markdown_content = await asyncio.to_thread(
-                    self._convert_pdf_to_markdown, content_bytes
+                markdown_content = await asyncio.wait_for(
+                    asyncio.to_thread(self._convert_pdf_to_markdown, content_bytes),
+                    self._CONVERT_TIMEOUT_S,
                 )
             else:
                 logger.warning(f"Unsupported mime type: {mime_type}")
                 markdown_content = f"Unsupported content type: {mime_type}. Unable to convert to markdown."
-            
+
             return BedestenDocumentMarkdown(
                 documentId=document_id,
                 markdown_content=markdown_content,
                 source_url=f"https://mevzuat.adalet.gov.tr/ictihat/{document_id}",
-                mime_type=mime_type
+                mime_type=mime_type,
             )
-            
+
         except httpx.RequestError as e:
-            logger.error(f"BedestenApiClient: HTTP error fetching document {document_id}: {e}")
+            logger.error(
+                f"BedestenApiClient: HTTP error fetching document {document_id}: {e}"
+            )
             raise
         except Exception as e:
-            logger.error(f"BedestenApiClient: Error processing document {document_id}: {e}")
+            logger.error(
+                f"BedestenApiClient: Error processing document {document_id}: {e}"
+            )
             raise
-    
+
     def _convert_html_to_markdown(self, html_content: str) -> Optional[str]:
         """Convert HTML to Markdown using MarkItDown"""
         if not html_content:
             return None
-            
+
         try:
             # Convert HTML string to bytes and create BytesIO stream
-            html_bytes = html_content.encode('utf-8')
+            html_bytes = html_content.encode("utf-8")
             html_stream = io.BytesIO(html_bytes)
-            
+
             # Pass BytesIO stream to MarkItDown to avoid temp file creation
-            md_converter = MarkItDown()
-            result = md_converter.convert(html_stream)
+            result = self._converter().convert(html_stream)
             markdown_content = result.text_content
-            
+
             logger.info("Successfully converted HTML to Markdown")
             return markdown_content
-            
+
         except Exception as e:
             logger.error(f"Error converting HTML to Markdown: {e}")
             return f"Error converting HTML content: {str(e)}"
-    
+
     def _convert_pdf_to_markdown(self, pdf_bytes: bytes) -> Optional[str]:
         """Convert PDF to Markdown using MarkItDown"""
         if not pdf_bytes:
             return None
-            
+
         try:
             # Create BytesIO stream from PDF bytes
             pdf_stream = io.BytesIO(pdf_bytes)
-            
+
             # Pass BytesIO stream to MarkItDown to avoid temp file creation
-            md_converter = MarkItDown()
-            result = md_converter.convert(pdf_stream)
+            result = self._converter().convert(pdf_stream)
             markdown_content = result.text_content
-            
+
             logger.info("Successfully converted PDF to Markdown")
             return markdown_content
-            
+
         except Exception as e:
             logger.error(f"Error converting PDF to Markdown: {e}")
             return f"Error converting PDF content: {str(e)}. The document may be corrupted or in an unsupported format."
-    
+
     async def close_client_session(self):
         """Close HTTP client session"""
         await self.http_client.aclose()

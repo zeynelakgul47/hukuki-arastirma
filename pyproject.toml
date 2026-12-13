@@ -1,7 +1,7 @@
 [project]
 name = "hukuki-arastirma"
-version = "0.1.0"
-description = "Kişisel hukuki araştırma MCP: içtihat (Bedesten) + güncel mevzuat + yerel cache"
+version = "0.4.34"
+description = "MCP server for Turkish legislation, case law, and source verification"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
@@ -23,14 +23,29 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "uvicorn[standard]>=0.30.0",
     "starlette>=0.37.0",
+    "pyarrow>=18.0,<25",
+    "duckdb>=1.2,<2",
+    "filelock>=3.16",
+    "tzdata>=2025.2",
+    "onnxruntime>=1.20",
+    "tokenizers>=0.20",
 ]
 
+[project.urls]
+Repository = "https://github.com/zeynelakgul47/hukuki-arastirma"
+Issues = "https://github.com/zeynelakgul47/hukuki-arastirma/issues"
+
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24"]
 
 [project.scripts]
 hukuki-mcp = "hukuki_mcp.server:main"
 hukuki-mcp-http = "hukuki_mcp.asgi:run_http"
+hukuki = "hukuki_mcp.cli:main"
+hukuki-archive-sync = "hukuki_mcp.archive_sync:main"
+hukuki-archive-mirror = "hukuki_mcp.mirror:main"
+hukuki-bedesten-sync = "hukuki_mcp.bedesten_sync:main"
+hukuki-daily-sync = "hukuki_mcp.daily_sync:main"
 
 [build-system]
 requires = ["setuptools>=65.0", "wheel"]
@@ -39,6 +54,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["hukuki_mcp*"]
+
+[tool.setuptools.package-data]
+hukuki_mcp = ["guides/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

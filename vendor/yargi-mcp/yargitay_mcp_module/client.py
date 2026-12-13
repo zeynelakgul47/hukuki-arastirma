@@ -8,7 +8,7 @@ import logging
 import html
 import re
 import io
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 from .models import (
     YargitayDetailedSearchRequest,
@@ -45,7 +45,7 @@ class YargitayOfficialApiClient:
                 "Referer": f"{self.BASE_URL}/" # Some APIs might check referer
             },
             timeout=request_timeout,
-            verify=False # SSL verification disabled as per original user code - use with caution
+            # MVE: TLS verification enabled; the site has a valid certificate.
         )
 
     async def search_detailed_decisions(
@@ -127,7 +127,7 @@ class YargitayOfficialApiClient:
             html_stream = io.BytesIO(html_bytes)
             
             # Pass BytesIO stream to MarkItDown to avoid temp file creation
-            md_converter = MarkItDown()
+            md_converter = get_markitdown()
             conversion_result = md_converter.convert(html_stream)
             markdown_output = conversion_result.text_content
             

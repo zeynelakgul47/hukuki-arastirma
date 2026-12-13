@@ -55,8 +55,7 @@ class SigortaTahkimApiClient:
         """Initialize the Sigorta Tahkim API client."""
         self.tavily_api_key = os.getenv("TAVILY_API_KEY")
         if not self.tavily_api_key:
-            self.tavily_api_key = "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"
-            logger.info("Using fallback Tavily API token (development token)")
+            logger.info("Search not configured: TAVILY_API_KEY is missing")
         else:
             logger.info("Using Tavily API key from environment variable")
 
@@ -119,6 +118,8 @@ class SigortaTahkimApiClient:
         Returns:
             SigortaTahkimSearchResult with matching decisions
         """
+        if not self.tavily_api_key:
+            raise RuntimeError("TAVILY_API_KEY is required for this source.")
         try:
             headers = {
                 "Content-Type": "application/json",

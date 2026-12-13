@@ -25,7 +25,7 @@ from urllib.parse import urlparse, parse_qs, quote
 
 import httpx
 from bs4 import BeautifulSoup
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +62,7 @@ def convert_icerik_to_markdown(icerik_html: Optional[str]) -> Optional[str]:
 
     try:
         html_stream = io.BytesIO(html_fragment.encode("utf-8"))
-        conversion_result = MarkItDown().convert(html_stream)
+        conversion_result = get_markitdown().convert(html_stream)
         return conversion_result.text_content
     except Exception as e:  # pragma: no cover - defensive
         logger.error("AnayasaApiClient: MarkItDown conversion error: %s", e)

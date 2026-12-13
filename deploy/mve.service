@@ -1,0 +1,42 @@
+[Unit]
+Description=MVE personal legal research MCP
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=mve
+Group=mve
+WorkingDirectory=/opt/mve/current
+EnvironmentFile=/etc/mve/mve.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=OPENBLAS_NUM_THREADS=2
+Environment=OMP_NUM_THREADS=2
+ExecStartPre=/opt/mve/current/.venv/bin/python /opt/mve/current/deploy/manage.py preflight
+ExecStart=/opt/mve/current/.venv/bin/python -m hukuki_mcp.remote_app
+Restart=always
+RestartSec=10
+TimeoutStartSec=90
+TimeoutStopSec=100
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mve
+ReadOnlyPaths=/var/lib/mve/arsiv-index.sqlite -/var/lib/mve/semantic -/var/lib/mve/models
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+LimitNOFILE=4096
+MemoryHigh=4G
+MemoryMax=5G
+TasksMax=128
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

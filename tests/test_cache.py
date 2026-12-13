@@ -32,3 +32,27 @@ def test_mevzuat_hash_change(tmp_path: Path):
     assert cache.remember_mevzuat("m1", "6098", "TBK", "aaa") is None
     prev = cache.remember_mevzuat("m1", "6098", "TBK", "bbb")
     assert prev == "aaa"
+
+
+def test_search_metadata_does_not_erase_full_text_or_hash(tmp_path):
+    cache = IctihatCache(tmp_path / "cache.sqlite")
+    cache.put_ictihat(
+        "1",
+        "Kararın ıslah hakkındaki tam metni",
+        {"source_url": "https://example.org/1"},
+        tags=["tag"],
+    )
+    before = cache.get_ictihat("1")
+    cache.put_ictihat("1", "", {"esasNo": "2010/1"})
+    after = cache.get_ictihat("1")
+    assert (
+        after["markdown"] == before["markdown"]
+        and after["fetched_at"] == before["fetched_at"]
+    )
+    assert after["metadata"]["source_url"] == before["metadata"][
+        "source_url"
+    ] and after["tags"] == ["tag"]
+    assert cache.search_fts("ıslah")
+    cache.remember_mevzuat("2", "6098", "TBK", "old")
+    cache.remember_mevzuat("2", "6098", "TBK", None)
+    assert cache.remember_mevzuat("2", None, None, "new") == "old"

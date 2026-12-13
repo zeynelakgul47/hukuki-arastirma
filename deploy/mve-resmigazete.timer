@@ -1,0 +1,10 @@
+[Unit]
+Description=MVE Resmi Gazete fihristi (gunde dort kez; mukerrer sayilar gun icinde eklenebilir)
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:20:00 Europe/Istanbul
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

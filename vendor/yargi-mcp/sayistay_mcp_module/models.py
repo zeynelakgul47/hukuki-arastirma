@@ -130,16 +130,18 @@ class DaireSearchRequest(BaseModel):
 
 class DaireDecision(BaseModel):
     """Single Daire decision entry from search results."""
+    # MVE 0.4.14: canlı yanıtta ILAMNO (ve başka alanlar) null gelebiliyor (örn. 2016 tarihli 7. Daire kayıtları);
+    # str/int zorunlu alan ValidationError verip tüm arama sayfasını düşürüyordu. Alanlar null'a dayanıklıdır.
     id: int = Field(..., description="Unique decision ID")
-    yargilama_dairesi: int = Field(..., description="Chamber number (1-8)")
-    karar_tarih: str = Field(..., description="Decision date in DD.MM.YYYY format")
-    karar_no: str = Field(..., description="Decision number")
-    ilam_no: str = Field("", description="Audit report number (may be null)")
-    madde_no: int = Field(..., description="Article/item number within the decision")
-    kamu_idaresi_turu: str = Field(..., description="Public administration type")
-    hesap_yili: int = Field(..., description="Account year being audited")
-    web_karar_konusu: str = Field(..., description="Decision subject category")
-    web_karar_metni: str = Field(..., description="Decision text/summary")
+    yargilama_dairesi: Optional[int] = Field(None, description="Chamber number (1-8)")
+    karar_tarih: Optional[str] = Field(None, description="Decision date in DD.MM.YYYY format")
+    karar_no: Optional[str] = Field(None, description="Decision number")
+    ilam_no: Optional[str] = Field("", description="Audit report number (may be null)")
+    madde_no: Optional[int] = Field(None, description="Article/item number within the decision")
+    kamu_idaresi_turu: Optional[str] = Field(None, description="Public administration type")
+    hesap_yili: Optional[int] = Field(None, description="Account year being audited")
+    web_karar_konusu: Optional[str] = Field(None, description="Decision subject category")
+    web_karar_metni: Optional[str] = Field(None, description="Decision text/summary")
 
 class DaireSearchResponse(BaseModel):
     """Response from Daire search endpoint."""

@@ -1,0 +1,10 @@
+[Unit]
+Description=MVE daily sentinel
+
+[Timer]
+OnCalendar=*-*-* 08:30:00 Europe/Istanbul
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

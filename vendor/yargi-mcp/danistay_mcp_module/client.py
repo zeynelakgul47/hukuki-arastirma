@@ -8,7 +8,7 @@ import logging
 import html
 import re
 import io
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 
 from .models import (
     DanistayKeywordSearchRequest,
@@ -38,7 +38,7 @@ class DanistayApiClient:
                 "X-Requested-With": "XMLHttpRequest",
             },
             timeout=request_timeout,
-            verify=False 
+            # MVE: TLS verification enabled; the site has a valid certificate.
         )
 
     def _prepare_keywords_for_api(self, keywords: List[str]) -> List[str]:
@@ -134,7 +134,7 @@ class DanistayApiClient:
             html_stream = io.BytesIO(html_bytes)
             
             # Pass BytesIO stream to MarkItDown to avoid temp file creation
-            md_converter = MarkItDown()
+            md_converter = get_markitdown()
             conversion_result = md_converter.convert(html_stream)
             markdown_text = conversion_result.text_content
             logger.info("DanistayApiClient: HTML to Markdown conversion successful.")

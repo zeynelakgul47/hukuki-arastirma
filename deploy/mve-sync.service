@@ -1,0 +1,32 @@
+[Unit]
+Description=MVE incremental Bedesten archive sync
+Wants=network-online.target
+After=network-online.target mve.service
+
+[Service]
+Type=oneshot
+User=mve
+Group=mve
+WorkingDirectory=/opt/mve/current
+EnvironmentFile=/etc/mve/mve.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/opt/mve/current/deploy/run-daily-sync.sh
+TimeoutStartSec=3h
+TimeoutStopSec=2min
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mve
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+MemoryHigh=2G
+MemoryMax=3G
+TasksMax=64
+StandardOutput=journal
+StandardError=journal

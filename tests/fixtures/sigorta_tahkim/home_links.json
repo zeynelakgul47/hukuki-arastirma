@@ -1,0 +1,7 @@
+[
+ {"Title": "Tahkim e-İşlemler", "SubTitle": "Tahkim e-İşlemler", "FilePath": "/content/LinkBox/online_basvuru_icon.svg", "IconText": null, "Link": "/sayfa/online-islemler", "Order": 1, "LinkCategory": 1, "RecordStatus": 1, "Id": 20},
+ {"Title": "Güncel Karar Dergisi", "SubTitle": "Güncel Karar Dergisi", "FilePath": "/content/LinkBox/itiraz_basvurusu_icon.svg", "IconText": null, "Link": "/content/CmsFiles/karardrgs66.pdf", "Order": 2, "LinkCategory": 1, "RecordStatus": 1, "Id": 8},
+ {"Title": "Güncel Bülten", "SubTitle": "Güncel Bülten", "FilePath": "/content/LinkBox/online_belge_gonderimi_icon_1.svg", "IconText": null, "Link": "/content/CmsFiles/Bulten66.pdf", "Order": 2, "LinkCategory": 1, "RecordStatus": 1, "Id": 9},
+ {"Title": "Duyurular", "SubTitle": null, "FilePath": "/content/LinkBox/karar_goruntuleme_icon.svg", "IconText": null, "Link": "/sayfa/genel-duyurular", "Order": 3, "LinkCategory": 1, "RecordStatus": 1, "Id": 11},
+ {"Title": "Sıkça Sorulan Sorular", "SubTitle": "Sıkça Sorulan Sorular", "FilePath": "/content/LinkBox/basvuru_numaram_icon.svg", "IconText": null, "Link": "/sayfa/sik-sorulan-sorular", "Order": 4, "LinkCategory": 1, "RecordStatus": 1, "Id": 7}
+]

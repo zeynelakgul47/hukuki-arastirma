@@ -1,0 +1,746 @@
+{
+ "kaynak": "21.10.2026 adil test; puanlayıcı: kör model; 2=tam uygun, 1=kısmen",
+ "sorular": [
+  {
+   "soru": "kiracı kirayı ödemediği için ev sahibinin evi boşaltması davası",
+   "guclu": [
+    "yargitay:1058374000",
+    "yargitay:17132600",
+    "yargitay:522207900",
+    "yargitay:565182200"
+   ],
+   "kismen": [
+    "yargitay:1054281300",
+    "yargitay:1059961800",
+    "yargitay:1060289000",
+    "yargitay:1065139500",
+    "yargitay:327831100",
+    "yargitay:497746000",
+    "yargitay:521629100",
+    "yargitay:535575300",
+    "yargitay:569242700",
+    "yargitay:97401700"
+   ]
+  },
+  {
+   "soru": "işveren maaşları geciktirdi, işçi iş sözleşmesini haklı nedenle feshetti, kıdem tazminatı",
+   "guclu": [],
+   "kismen": [
+    "emsal:1103398400",
+    "yargitay:1096561000",
+    "yargitay:1097854500",
+    "yargitay:1148280200",
+    "yargitay:165724100",
+    "yargitay:179331700",
+    "yargitay:193259200",
+    "yargitay:257331700",
+    "yargitay:261912700",
+    "yargitay:272537200",
+    "yargitay:272538100",
+    "yargitay:272543600",
+    "yargitay:275304400",
+    "yargitay:278686700",
+    "yargitay:285970400",
+    "yargitay:310691400",
+    "yargitay:521875700",
+    "yargitay:545679100",
+    "yargitay:684538200",
+    "yargitay:685241500"
+   ]
+  },
+  {
+   "soru": "boşanma davasında eşin sadakat yükümlülüğüne aykırı davranması ve manevi tazminat",
+   "guclu": [
+    "yargitay:470658800",
+    "yargitay:504768100",
+    "yargitay:504768800",
+    "yargitay:82287400"
+   ],
+   "kismen": [
+    "yargitay:1174321900",
+    "yargitay:1182778800",
+    "yargitay:1201920600",
+    "yargitay:205820600",
+    "yargitay:211199600",
+    "yargitay:510535400",
+    "yargitay:520949700",
+    "yargitay:520958300",
+    "yargitay:520965100",
+    "yargitay:523811100",
+    "yargitay:80312800",
+    "yargitay:80439600",
+    "yargitay:80459600",
+    "yargitay:82704500",
+    "yargitay:82894500",
+    "yargitay:82939900",
+    "yargitay:82992100",
+    "yargitay:83348600",
+    "yargitay:87832100",
+    "yargitay:983167100",
+    "yargitay:983694300"
+   ]
+  },
+  {
+   "soru": "trafik kazasında araç değer kaybının sigorta şirketinden talep edilmesi",
+   "guclu": [
+    "emsal:1150053300",
+    "emsal:887478400"
+   ],
+   "kismen": [
+    "emsal:1102165800",
+    "emsal:1104299600",
+    "emsal:1107112200",
+    "emsal:1107115800",
+    "emsal:1116206000",
+    "emsal:1116935300",
+    "emsal:1127702900",
+    "emsal:540502500",
+    "emsal:545099600",
+    "emsal:546681800",
+    "emsal:546737100",
+    "emsal:548076300",
+    "emsal:549361700",
+    "emsal:551818900",
+    "emsal:554158900",
+    "emsal:554174700",
+    "emsal:565293300",
+    "emsal:686391600",
+    "emsal:830597200",
+    "yargitay:646199900",
+    "yargitay:649513600",
+    "yargitay:787005900"
+   ]
+  },
+  {
+   "soru": "borçlunun alacaklıdan mal kaçırmak için taşınmazını yakınına devretmesinin iptali",
+   "guclu": [
+    "yargitay:106329600",
+    "yargitay:106548200",
+    "yargitay:384469500",
+    "yargitay:384500700",
+    "yargitay:394466100",
+    "yargitay:394488100",
+    "yargitay:431731400",
+    "yargitay:492263900",
+    "yargitay:594847300",
+    "yargitay:596631700",
+    "yargitay:808092800",
+    "yargitay:808101400",
+    "yargitay:869373300",
+    "yargitay:870287900"
+   ],
+   "kismen": [
+    "yargitay:232128900",
+    "yargitay:242386600",
+    "yargitay:593398400",
+    "yargitay:648247200",
+    "yargitay:648339000",
+    "yargitay:648429800",
+    "yargitay:778922300",
+    "yargitay:785036400",
+    "yargitay:916432900",
+    "yargitay:916759700"
+   ]
+  },
+  {
+   "soru": "senet bedelinin ödenmemesi üzerine kambiyo senetlerine özgü haciz yoluyla takip ve imza itirazı",
+   "guclu": [],
+   "kismen": [
+    "emsal:1088883200",
+    "emsal:1102216800",
+    "emsal:1102583700",
+    "emsal:1133615100",
+    "emsal:1133617900",
+    "emsal:541961500",
+    "emsal:673488200",
+    "emsal:835831900",
+    "emsal:839020700",
+    "emsal:843018000",
+    "emsal:845531600",
+    "yargitay:171549900",
+    "yargitay:171808700",
+    "yargitay:278124100",
+    "yargitay:369296100",
+    "yargitay:369300400",
+    "yargitay:369325800",
+    "yargitay:430348100",
+    "yargitay:487484400",
+    "yargitay:56424300",
+    "yargitay:61019200"
+   ]
+  },
+  {
+   "soru": "çocuğun velayetinin anneye verilmesi ve babanın kişisel ilişki kurma hakkı",
+   "guclu": [
+    "yargitay:462984800",
+    "yargitay:553421800",
+    "yargitay:82632400",
+    "yargitay:88446800"
+   ],
+   "kismen": [
+    "yargitay:324289400",
+    "yargitay:324289400",
+    "yargitay:394271100",
+    "yargitay:79902800",
+    "yargitay:80511400",
+    "yargitay:81179000",
+    "yargitay:82939800",
+    "yargitay:87648700"
+   ]
+  },
+  {
+   "soru": "ortaklığın giderilmesi davasında ortak taşınmazın açık artırmayla satılması",
+   "guclu": [
+    "yargitay:1054239700",
+    "yargitay:361555700",
+    "yargitay:361555700",
+    "yargitay:361722700",
+    "yargitay:361722700",
+    "yargitay:362486400",
+    "yargitay:362486400",
+    "yargitay:566116700",
+    "yargitay:566251900",
+    "yargitay:568853600",
+    "yargitay:796144300"
+   ],
+   "kismen": [
+    "yargitay:1174058900"
+   ]
+  },
+  {
+   "soru": "işten çıkarılan işçinin fazla çalışma ücreti ve hafta tatili alacağını istemesi",
+   "guclu": [
+    "yargitay:179331700",
+    "yargitay:193259200",
+    "yargitay:212830000",
+    "yargitay:240372900",
+    "yargitay:243310400",
+    "yargitay:279381400",
+    "yargitay:285970400",
+    "yargitay:81622100",
+    "yargitay:81622800",
+    "yargitay:81623800",
+    "yargitay:81624600",
+    "yargitay:81625400"
+   ],
+   "kismen": [
+    "yargitay:1096567600",
+    "yargitay:1148280200",
+    "yargitay:165724100",
+    "yargitay:234990800",
+    "yargitay:261912700",
+    "yargitay:275304400",
+    "yargitay:275856600",
+    "yargitay:277103000"
+   ]
+  },
+  {
+   "soru": "arabayı çalıştıktan sonra başkasına satan kişinin hırsızlık suçundan cezalandırılması",
+   "guclu": [
+    "yargitay:631707000",
+    "yargitay:637290100",
+    "yargitay:839870500"
+   ],
+   "kismen": [
+    "yargitay:1039210400",
+    "yargitay:1196088700",
+    "yargitay:171865800",
+    "yargitay:201944800",
+    "yargitay:229135600",
+    "yargitay:293126500",
+    "yargitay:326115200",
+    "yargitay:326115200",
+    "yargitay:326120400",
+    "yargitay:326120400",
+    "yargitay:378487300",
+    "yargitay:381026300",
+    "yargitay:383241800",
+    "yargitay:402540200",
+    "yargitay:434642500",
+    "yargitay:474309700",
+    "yargitay:511565100",
+    "yargitay:513169600",
+    "yargitay:552903000",
+    "yargitay:554772900",
+    "yargitay:555037800",
+    "yargitay:631749700",
+    "yargitay:707998700",
+    "yargitay:708020700",
+    "yargitay:711910700",
+    "yargitay:724612900",
+    "yargitay:879839700",
+    "yargitay:928210000",
+    "yargitay:982812300"
+   ]
+  },
+  {
+   "soru": "sanığın tehdit ve hakaret sözleri nedeniyle kasten yaralama suçundan mahkum olması",
+   "guclu": [
+    "yargitay:218744800",
+    "yargitay:219894300",
+    "yargitay:220217400",
+    "yargitay:493597300",
+    "yargitay:927209600"
+   ],
+   "kismen": [
+    "yargitay:1083637400",
+    "yargitay:1083867000",
+    "yargitay:1084530400",
+    "yargitay:157977000",
+    "yargitay:206706200",
+    "yargitay:210447200",
+    "yargitay:218757000",
+    "yargitay:254643600",
+    "yargitay:492153200",
+    "yargitay:543327100",
+    "yargitay:575498100",
+    "yargitay:584503200",
+    "yargitay:584761100",
+    "yargitay:645261800",
+    "yargitay:645371000",
+    "yargitay:683814300",
+    "yargitay:683815500",
+    "yargitay:684921900",
+    "yargitay:685034600",
+    "yargitay:883506300",
+    "yargitay:907401900",
+    "yargitay:908110900",
+    "yargitay:983063300"
+   ]
+  },
+  {
+   "soru": "kamu görevlisinin görevini kötüye kullanarak haksız kazanç sağlaması",
+   "guclu": [
+    "yargitay:505534300"
+   ],
+   "kismen": [
+    "yargitay:1079860700",
+    "yargitay:276576300",
+    "yargitay:379514800",
+    "yargitay:428568900",
+    "yargitay:495113000",
+    "yargitay:608216500",
+    "yargitay:645606700",
+    "yargitay:726462100",
+    "yargitay:987245900"
+   ]
+  },
+  {
+   "soru": "uyuşturucu madde bulundurmanın kullanmak amacıyla mı satmak amacıyla mı olduğunun belirlenmesi",
+   "guclu": [],
+   "kismen": [
+    "yargitay:1078297400",
+    "yargitay:1176260400",
+    "yargitay:1176260500",
+    "yargitay:1178245500",
+    "yargitay:1194540000",
+    "yargitay:222153500",
+    "yargitay:368900000",
+    "yargitay:369040200",
+    "yargitay:371560900",
+    "yargitay:373630800",
+    "yargitay:374559900",
+    "yargitay:374567100",
+    "yargitay:382084600",
+    "yargitay:382118200",
+    "yargitay:382895200",
+    "yargitay:383008400",
+    "yargitay:384449000",
+    "yargitay:509984200",
+    "yargitay:546138900",
+    "yargitay:588444900",
+    "yargitay:669838100",
+    "yargitay:720797800",
+    "yargitay:862318300",
+    "yargitay:865921300",
+    "yargitay:887589400"
+   ]
+  },
+  {
+   "soru": "mirasçıların muris muvazaası nedeniyle tapu iptal ve tescil istemesi",
+   "guclu": [
+    "yargitay:242386600",
+    "yargitay:276577000",
+    "yargitay:488922800",
+    "yargitay:593398400",
+    "yargitay:648247200",
+    "yargitay:648339000",
+    "yargitay:648403200",
+    "yargitay:648428100",
+    "yargitay:648429800",
+    "yargitay:84235400",
+    "yargitay:916053400",
+    "yargitay:916478600",
+    "yargitay:916750600",
+    "yargitay:922284900"
+   ],
+   "kismen": [
+    "yargitay:79444500",
+    "yargitay:79447400",
+    "yargitay:916209600",
+    "yargitay:916299600",
+    "yargitay:916759700"
+   ]
+  },
+  {
+   "soru": "komşunun arsasına tecavüzlü inşaat yapması ve yıkım talebi",
+   "guclu": [
+    "yargitay:205359000",
+    "yargitay:77931100",
+    "yargitay:78006000"
+   ],
+   "kismen": [
+    "yargitay:222812700",
+    "yargitay:242803000",
+    "yargitay:254183500",
+    "yargitay:304526300",
+    "yargitay:731031400",
+    "yargitay:79443100",
+    "yargitay:79446700",
+    "yargitay:84208000",
+    "yargitay:916486500",
+    "yargitay:98704000",
+    "yargitay:987734600"
+   ]
+  },
+  {
+   "soru": "kat maliklerinin ortak gider aidatlarını ödemeyen daire sahibine karşı takip başlatması",
+   "guclu": [
+    "yargitay:795478300",
+    "yargitay:799957800"
+   ],
+   "kismen": [
+    "emsal:1118663100",
+    "emsal:674009500",
+    "emsal:676780600",
+    "emsal:846520800",
+    "yargitay:246850300",
+    "yargitay:596608200",
+    "yargitay:597620200",
+    "yargitay:597686900",
+    "yargitay:799666200",
+    "yargitay:802038100",
+    "yargitay:875488600"
+   ]
+  },
+  {
+   "soru": "tüketicinin ayıplı araçta sözleşmeden dönme ve bedel iadesi talebi",
+   "guclu": [
+    "yargitay:562469400"
+   ],
+   "kismen": [
+    "emsal:1103459200",
+    "yargitay:1176860000",
+    "yargitay:276469500",
+    "yargitay:429175400",
+    "yargitay:432123900",
+    "yargitay:534793500",
+    "yargitay:748518900",
+    "yargitay:748718300",
+    "yargitay:750255700"
+   ]
+  },
+  {
+   "soru": "bankanın kredi kartı aidatlarını haksız yere tahsil etmesi nedeniyle iade davası",
+   "guclu": [
+    "yargitay:429121800",
+    "yargitay:429166100",
+    "yargitay:430287200"
+   ],
+   "kismen": [
+    "yargitay:227121000",
+    "yargitay:278051500",
+    "yargitay:279878900",
+    "yargitay:279900200",
+    "yargitay:280547100",
+    "yargitay:280556400",
+    "yargitay:429074700",
+    "yargitay:429103400",
+    "yargitay:429164600",
+    "yargitay:430296700",
+    "yargitay:748725400"
+   ]
+  },
+  {
+   "soru": "işçinin iş kazasında ağır yaralanması nedeniyle maddi ve manevi tazminat istemesi",
+   "guclu": [
+    "yargitay:107590900",
+    "yargitay:210568400",
+    "yargitay:372776900",
+    "yargitay:383077400",
+    "yargitay:429551700",
+    "yargitay:467800900",
+    "yargitay:493505600",
+    "yargitay:500113200",
+    "yargitay:773556500",
+    "yargitay:773823400",
+    "yargitay:823735900"
+   ],
+   "kismen": [
+    "yargitay:441814300",
+    "yargitay:521479000",
+    "yargitay:899454800"
+   ]
+  },
+  {
+   "soru": "sigorta primi yatırılmadığı için hizmet süresinin tespiti ve emeklilik hakkı",
+   "guclu": [
+    "yargitay:100988500",
+    "yargitay:100998400",
+    "yargitay:217411300",
+    "yargitay:343878000",
+    "yargitay:388968300",
+    "yargitay:479827100",
+    "yargitay:80321300",
+    "yargitay:803268800",
+    "yargitay:815494800",
+    "yargitay:994925100"
+   ],
+   "kismen": [
+    "yargitay:206189600",
+    "yargitay:206337700",
+    "yargitay:216022800",
+    "yargitay:221556700",
+    "yargitay:340386100",
+    "yargitay:408797000",
+    "yargitay:429842200",
+    "yargitay:490387700",
+    "yargitay:551822800",
+    "yargitay:595464800",
+    "yargitay:769617500",
+    "yargitay:810790800",
+    "yargitay:810806800",
+    "yargitay:81175800",
+    "yargitay:815497500"
+   ]
+  },
+  {
+   "soru": "ihaleye katılan firmanın teklifinin aşırı düşük bulunarak reddedilmesine karşı iptal davası",
+   "guclu": [],
+   "kismen": [
+    "danistay:1086191100",
+    "danistay:718067300",
+    "danistay:720043400",
+    "danistay:724351300",
+    "danistay:726456300"
+   ]
+  },
+  {
+   "soru": "belediyenin imar planı değişikliği ile arsa malikinin taşınmazının değerinin düşmesi ve dava açılması",
+   "guclu": [],
+   "kismen": [
+    "danistay:1026721900",
+    "danistay:1051156900",
+    "danistay:1051157400",
+    "yargitay:1024490900",
+    "yargitay:1038149100",
+    "yargitay:1038150300",
+    "yargitay:153400000",
+    "yargitay:153405300",
+    "yargitay:326212500",
+    "yargitay:326212500",
+    "yargitay:648653800",
+    "yargitay:916568300"
+   ]
+  },
+  {
+   "soru": "memurun disiplin cezası olarak kademe ilerlemesinin durdurulması işleminin iptali",
+   "guclu": [],
+   "kismen": [
+    "danistay:1039508200",
+    "danistay:1045890100",
+    "danistay:1052734800",
+    "danistay:1070354200",
+    "danistay:1071796900",
+    "danistay:1092605000",
+    "danistay:1092837500",
+    "danistay:1093114200",
+    "danistay:1125280900",
+    "danistay:1125602800"
+   ]
+  },
+  {
+   "soru": "vergi mükellefine kesilen vergi ziyaı cezasının ve usulsüzlük cezasının kaldırılması",
+   "guclu": [],
+   "kismen": [
+    "danistay:1002816100",
+    "danistay:1016035300",
+    "danistay:1016464100",
+    "danistay:1017691200",
+    "danistay:1024879300",
+    "danistay:1024879500",
+    "danistay:1036138600",
+    "danistay:1036138700",
+    "danistay:1036348800",
+    "danistay:1036638700",
+    "danistay:1036696700",
+    "danistay:1036696800",
+    "danistay:1036849400",
+    "danistay:1038969200",
+    "danistay:1039208900",
+    "danistay:1069466700",
+    "danistay:1069912000",
+    "danistay:1072815600",
+    "danistay:1073030400",
+    "danistay:1073277200",
+    "danistay:698021200",
+    "danistay:713064700",
+    "danistay:721811700",
+    "danistay:727915100",
+    "yargitay:1092874000",
+    "yargitay:1115607500",
+    "yargitay:495835100"
+   ]
+  },
+  {
+   "soru": "tutuklu sanığın duruşma sırasında tahliye talebinin reddi ve adil yargılanma hakkı ihlali",
+   "guclu": [],
+   "kismen": [
+    "yargitay:1132261700",
+    "yargitay:1178498600",
+    "yargitay:379755500",
+    "yargitay:419380200",
+    "yargitay:547341400"
+   ]
+  },
+  {
+   "soru": "mahkemenin tanık dinletme talebini reddederek savunma hakkını kısıtlaması",
+   "guclu": [
+    "yargitay:87651800"
+   ],
+   "kismen": [
+    "yargitay:259819000",
+    "yargitay:80296800",
+    "yargitay:80391900",
+    "yargitay:82939600",
+    "yargitay:83162800"
+   ]
+  },
+  {
+   "soru": "kasten öldürme suçunda haksız tahrik indirimi uygulanması",
+   "guclu": [
+    "yargitay:367028200",
+    "yargitay:466085800",
+    "yargitay:466118700",
+    "yargitay:466627800",
+    "yargitay:492053600",
+    "yargitay:492125000",
+    "yargitay:543397200",
+    "yargitay:908276500"
+   ],
+   "kismen": [
+    "yargitay:1099369900",
+    "yargitay:1123506900",
+    "yargitay:376703500",
+    "yargitay:418966600",
+    "yargitay:419514700",
+    "yargitay:419516300",
+    "yargitay:466182100",
+    "yargitay:466185200",
+    "yargitay:466732100",
+    "yargitay:482271500",
+    "yargitay:492130200",
+    "yargitay:648069100",
+    "yargitay:648194600",
+    "yargitay:658718700",
+    "yargitay:907626700",
+    "yargitay:907880500",
+    "yargitay:911639200",
+    "yargitay:914284700"
+   ]
+  },
+  {
+   "soru": "icra takibine karşı borçlunun borcu olmadığını ileri sürerek menfi tespit davası açması",
+   "guclu": [
+    "emsal:1069392600",
+    "emsal:1077197600",
+    "emsal:1102216800",
+    "emsal:1102583700",
+    "emsal:1105072400",
+    "emsal:1130122200",
+    "emsal:1144504600",
+    "emsal:559571500",
+    "emsal:653734300",
+    "emsal:673460800",
+    "emsal:838078900",
+    "emsal:839020700",
+    "emsal:843018000",
+    "emsal:845531600",
+    "emsal:869195800",
+    "yargitay:107394900",
+    "yargitay:375371700",
+    "yargitay:429930900",
+    "yargitay:431438900",
+    "yargitay:487484400",
+    "yargitay:499058700",
+    "yargitay:501776500",
+    "yargitay:501789500",
+    "yargitay:503649900",
+    "yargitay:626005200",
+    "yargitay:806190400",
+    "yargitay:807193200",
+    "yargitay:812983200",
+    "yargitay:820906600"
+   ],
+   "kismen": []
+  },
+  {
+   "soru": "ticari defterlere dayanan alacak davasında bilirkişi incelemesi ve faiz oranı",
+   "guclu": [],
+   "kismen": [
+    "emsal:1077750400",
+    "emsal:1077897700",
+    "emsal:1079804200",
+    "emsal:1092887600",
+    "emsal:1102466600",
+    "emsal:1111918000",
+    "emsal:1129713100",
+    "emsal:543980500",
+    "emsal:545128800",
+    "emsal:548969500",
+    "emsal:551901700",
+    "emsal:552413600",
+    "emsal:554556000",
+    "emsal:560501300",
+    "emsal:562672600",
+    "emsal:669115700",
+    "emsal:674741800",
+    "emsal:676780600",
+    "emsal:750270300",
+    "emsal:845183700",
+    "emsal:845709700",
+    "emsal:846271900",
+    "emsal:850041500",
+    "emsal:853580700",
+    "emsal:861017000",
+    "yargitay:1053837800",
+    "yargitay:375372400",
+    "yargitay:430153400",
+    "yargitay:503598100",
+    "yargitay:574961700"
+   ]
+  },
+  {
+   "soru": "ortak kullandıkları ticari işletmede ortağın şirketi zarara uğratması ve sorumluluğu",
+   "guclu": [
+    "emsal:1079872700",
+    "emsal:544631400",
+    "emsal:831549500"
+   ],
+   "kismen": [
+    "emsal:1111128100",
+    "emsal:1133650300",
+    "emsal:543820900",
+    "emsal:550601800",
+    "emsal:557463800",
+    "emsal:660127900",
+    "emsal:752699500",
+    "emsal:830760400",
+    "emsal:831563000",
+    "emsal:842684700",
+    "emsal:847611800",
+    "yargitay:1177118000"
+   ]
+  }
+ ]
+}

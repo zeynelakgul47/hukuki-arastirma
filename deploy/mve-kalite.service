@@ -1,0 +1,34 @@
+[Unit]
+Description=MVE weekly quality sentinel (golden-question ranking check)
+Wants=network-online.target
+After=network-online.target mve.service
+
+[Service]
+Type=oneshot
+User=mve
+Group=mve
+WorkingDirectory=/opt/mve/current
+EnvironmentFile=/etc/mve/mve.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=MVE_USAGE_LOG=off
+UMask=0077
+ExecStart=/opt/mve/current/.venv/bin/python -m hukuki_mcp.kalite
+TimeoutStartSec=30min
+TimeoutStopSec=2min
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mve
+ReadOnlyPaths=/var/lib/mve/arsiv-index.sqlite
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+MemoryHigh=2500M
+MemoryMax=3500M
+TasksMax=64
+StandardOutput=journal
+StandardError=journal

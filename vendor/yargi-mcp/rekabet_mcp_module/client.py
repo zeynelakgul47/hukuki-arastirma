@@ -9,7 +9,7 @@ import html
 import re
 import io # For io.BytesIO
 from urllib.parse import urlencode, urljoin, quote, parse_qs, urlparse
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 import math
 
 # pypdf for PDF processing (lighter alternative to PyMuPDF)
@@ -290,7 +290,7 @@ class RekabetKurumuApiClient:
         
         pdf_stream = io.BytesIO(pdf_bytes)
         try:
-            md_converter = MarkItDown(enable_plugins=False) 
+            md_converter = get_markitdown()
             conversion_result = md_converter.convert(pdf_stream) 
             markdown_text = conversion_result.text_content
             

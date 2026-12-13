@@ -10,7 +10,7 @@ import re
 import io
 import math
 from urllib.parse import urljoin, urlparse, parse_qs
-from markitdown import MarkItDown
+from shared_markitdown import get_markitdown
 from pydantic import HttpUrl
 
 from .models import (
@@ -41,12 +41,8 @@ class KvkkApiClient:
         """Initialize the KVKK API client."""
         self.brave_api_token = os.getenv("BRAVE_API_TOKEN")
         if not self.brave_api_token:
-            # Fallback to provided free token
-            self.brave_api_token = "BSAuaRKB-dvSDSQxIN0ft1p2k6N82Kq"
-            logger.info("Using fallback Brave API token (limited free token)")
-        else:
-            logger.info("Using Brave API token from environment variable")
-        
+            logger.info("KVKK search is not configured: BRAVE_API_TOKEN is missing")
+
         self.http_client = httpx.AsyncClient(
             headers={
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -107,6 +103,8 @@ class KvkkApiClient:
     async def search_decisions(self, params: KvkkSearchRequest) -> KvkkSearchResult:
         """Search for KVKK decisions using Brave API."""
         
+        if not self.brave_api_token:
+            raise RuntimeError("KVKK araması için kendi BRAVE_API_TOKEN ayarınızı ekleyin.")
         search_query = self._construct_search_query(params.keywords)
         logger.info(f"KvkkApiClient: Searching with query: {search_query}")
         
@@ -270,7 +268,7 @@ class KvkkApiClient:
             html_stream = io.BytesIO(html_bytes)
             
             # Pass BytesIO stream to MarkItDown to avoid temp file creation
-            md_converter = MarkItDown(enable_plugins=False)
+            md_converter = get_markitdown()
             result = md_converter.convert(html_stream)
             return result.text_content
         except Exception as e:
